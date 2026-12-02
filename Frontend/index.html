@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+  <title>MedCam - Patient Care & Medicine Tracker</title>
+  <meta name="description" content="Patient care and medicine tracking application with dosage scheduling, alerts, and caretaker monitoring."/>
+  <meta property="og:title" content="MedCam"/>
+  <meta property="og:description" content="Patient care and medicine tracking application with dosage scheduling, alerts, and caretaker monitoring."/>
+  
+  <!-- Modern Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/android-glass.css"/>
+  
+  <!-- Capacitor Core Scripts (when loaded on Android device) -->
+  <script src="capacitor.js" onerror="console.log('Running in web mode')"></script>
+</head>
+<body>
+
+  <!-- App Sticky Glass Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-container">
+        <div class="brand-icon" aria-hidden="true">💊</div>
+        <div>
+          <div class="brand-title">MedCam</div>
+          <div class="brand-subtitle">Smart Medicine Companion</div>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <button class="sos-badge-btn" id="sos-trigger-btn" title="Trigger Emergency SOS Alert">
+          <span>🚨</span> SOS
+        </button>
+        <div class="user-pill" onclick="App.switchTab('tab-profile')" style="cursor:pointer;" title="Tap to view profile" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.switchTab('tab-profile')}">
+          <span id="user-pill-info">Sign In</span>
+          <span class="role-tag" id="user-role-badge">PATIENT</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- App Content Body -->
+  <main class="app-content">
+
+    <!-- TAB 1: DASHBOARD VIEW -->
+    <section id="tab-dashboard" class="view-pane active">
+      
+      <!-- Greeting Header Banner -->
+      <div class="dashboard-greeting-banner" style="margin-bottom: var(--space-5); margin-top: var(--space-2);">
+        <h1 class="greeting-title" style="font-size: 26px; font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-1); letter-spacing: -0.5px;">
+          Hello, <span id="dashboard-greeting-name">User</span> 👋
+        </h1>
+        <p class="greeting-subtitle" style="font-size: 15px; color: var(--text-secondary); line-height: 1.5;" id="dashboard-adherence-message">
+          Your medication adherence is being calculated.
+        </p>
+      </div>
+
+      <!-- Core Adherence & Stats Display Card -->
+      <div class="glass-card" style="padding: var(--space-5); margin-bottom: var(--space-5); display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);">
+        <div style="flex: 1;">
+          <div style="font-size: 13px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: var(--space-1);">Today's Adherence</div>
+          <div style="display: flex; align-items: baseline; gap: var(--space-1); margin-bottom: var(--space-2);">
+            <span id="stat-adherence-pct-large" style="font-size: 40px; font-weight: 700; color: var(--brand-success); line-height: 1;">100%</span>
+            <span style="font-size: 14px; font-weight: 500; color: var(--text-secondary);">adherence rate</span>
+          </div>
+          <div style="font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: var(--space-1);">
+            <span>📅</span> Scheduled today: <span id="stat-total-meds-large" style="font-weight: 600; color: var(--text-primary);">0</span> doses
+          </div>
+        </div>
+        
+        <!-- Progress Ring SVG -->
+        <div style="position: relative; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center;">
+          <svg width="80" height="80" viewBox="0 0 80 80" style="transform: rotate(-90deg);">
+            <!-- Background circle -->
+            <circle cx="40" cy="40" r="34" stroke="var(--border-clean)" stroke-width="6" fill="transparent" />
+            <!-- Foreground circle -->
+            <circle id="adherence-progress-circle" cx="40" cy="40" r="34" stroke="var(--brand-success)" stroke-width="6" fill="transparent" 
+              stroke-dasharray="213.6" stroke-dashoffset="0" stroke-linecap="round" style="transition: stroke-dashoffset 0.4s ease;" />
+          </svg>
+          <div style="position: absolute; font-size: 14px; font-weight: 700; color: var(--text-primary);" id="stat-adherence-pct">100%</div>
+        </div>
+      </div>
+
+      <!-- Deprecated elements preserved for backward compatibility and JS safety -->
+      <div style="display: none;">
+        <span id="stat-total-meds">0</span>
+        <span id="stat-low-stock">0</span>
+      </div>
+
+      <!-- Today's Schedule Card -->
+      <div class="glass-card" style="margin-bottom: var(--space-5);">
+        <div class="card-title" style="margin-bottom: var(--space-4);">
+          <span style="font-size: 18px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: var(--space-2);">
+            <span>📅</span> Today's Intake Schedule
+          </span>
+          <button class="btn-primary" style="padding: 0 16px; height: 36px; border-radius: var(--radius-sm); font-size: 12px; width: auto;" onclick="App.switchTab('tab-medicines')">
+            + Add Medicine
+          </button>
+        </div>
+        <div id="today-meds-list">
+          <div class="empty-state">
+            <div class="empty-icon">💊</div>
+            <p>Loading schedule...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Health & Symptom Guide Entry Card -->
+      <div class="glass-card" style="margin-bottom: var(--space-5); border-left: 4px solid var(--brand-primary); padding: var(--space-5);" id="patient-ai-guide-card">
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap;">
+          <div style="flex: 1; min-width: 240px;">
+            <div style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-1);">
+              <span style="font-size: 22px;">🩺</span>
+              <h2 style="font-size: 17px; font-weight: 700; color: var(--text-primary); margin: 0;">AI Health &amp; Symptom Guide</h2>
+              <span class="dose-badge status-pending" style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 12px; background: rgba(2, 132, 199, 0.1); color: var(--brand-primary);">Informational</span>
+            </div>
+            <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin: 0 0 var(--space-2) 0;">
+              Understand your symptoms and learn what type of medical care may be appropriate.
+            </p>
+            <p style="font-size: 11px; color: var(--text-muted); line-height: 1.4; margin: 0;">
+              ⚠️ Informational tool only. Does not provide medical diagnoses or replace a licensed physician.
+            </p>
+          </div>
+          <button type="button" class="btn-primary" id="btn-open-health-guide" style="align-self: center; padding: 0 18px; height: 40px; font-size: 13px; font-weight: 600; border-radius: var(--radius-sm); white-space: nowrap; width: auto;" onclick="App.openHealthGuideModal()">
+            <span>✨</span> Check Symptoms
+          </button>
+        </div>
+      </div>
+
+      <!-- Care & Alert Feed -->
+      <div class="glass-card">
+        <div class="card-title" style="margin-bottom: var(--space-4);">
+          <span style="font-size: 18px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: var(--space-2);">
+            <span>⚠️</span> Recent Care & Medical Alerts
+          </span>
+        </div>
+        <div id="dashboard-alerts-list">
+          <!-- Dynamic Alerts -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- TAB 2: MEDICINES & SCHEDULE VIEW -->
+    <section id="tab-medicines" class="view-pane">
+      
+      <!-- Page Header & Overview -->
+      <div style="margin-bottom: var(--space-5); margin-top: var(--space-2); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap;">
+        <div>
+          <h1 style="font-size: 26px; font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-1); letter-spacing: -0.5px;">
+            Your Medications
+          </h1>
+          <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.5;">
+            Manage your medicines, schedules, and stock levels.
+          </p>
+        </div>
+        <div id="medication-count-badge" class="dose-badge status-pending" style="font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 20px;">
+          0 Active Medicines
+        </div>
+      </div>
+
+      <!-- Low Stock Alert Banner Container -->
+      <div id="med-low-stock-alert-banner" style="display: none; margin-bottom: var(--space-5);">
+        <!-- Dynamically injected warning banners if stock is critical -->
+      </div>
+
+      <!-- Add/Edit Medicine Schedule Card -->
+      <div class="glass-card" id="add-medicine-card" style="margin-bottom: var(--space-5); padding: var(--space-5);">
+        <div class="card-title" style="margin-bottom: var(--space-4);">
+          <span style="font-size: 18px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: var(--space-2);">
+            <span id="form-title-icon">➕</span> <span id="form-title-text">Schedule New Medication</span>
+          </span>
+        </div>
+        <form id="add-medicine-form" style="display: flex; flex-direction: column; gap: var(--space-4);">
+          
+          <div class="form-group">
+            <label class="form-label" style="font-weight: 600; margin-bottom: var(--space-1); display: block;">Medicine Name</label>
+            <input type="text" id="med-name" class="form-control" placeholder="e.g. Paracetamol" required/>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);">
+            <div class="form-group">
+              <label class="form-label" style="font-weight: 600; margin-bottom: var(--space-1); display: block;">Dosage / Strength</label>
+              <input type="text" id="med-dosage" class="form-control" placeholder="e.g. 500mg (1 Tablet)" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" style="font-weight: 600; margin-bottom: var(--space-1); display: block;">Intake Time</label>
+              <input type="time" id="med-time" class="form-control" value="09:00" required/>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);">
+            <div class="form-group">
+              <label class="form-label" style="font-weight: 600; margin-bottom: var(--space-1); display: block;">Meal Instruction</label>
+              <select id="med-meal" class="form-control">
+                <option value="after">🍽 After Meal</option>
+                <option value="before">🍽 Before Meal</option>
+                <option value="none">🍽 No Restriction</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" style="font-weight: 600; margin-bottom: var(--space-1); display: block;">Current Stock Quantity</label>
+              <input type="number" id="med-stock" class="form-control" value="30" min="0" required/>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: var(--space-2); margin-top: var(--space-2);">
+            <button type="button" id="btn-cancel-edit" class="btn-secondary" style="display: none; flex: 1;" onclick="App.handleCancelEditMedicine()">
+              ✕ Cancel Edit
+            </button>
+            <button type="submit" id="btn-save-medicine" class="btn-primary" style="flex: 2;">
+              + Save & Schedule Reminder
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Manage Scheduled Medications -->
+      <div class="glass-card" style="padding: var(--space-5);">
+        <div class="card-title" style="margin-bottom: var(--space-4);">
+          <span style="font-size: 18px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: var(--space-2);">
+            <span>💊</span> Active Medications Catalog
+          </span>
+        </div>
+        <div id="all-meds-manage-list" style="display: flex; flex-direction: column; gap: var(--space-3);">
+          <div class="empty-state">
+            <div class="empty-icon">💊</div>
+            <p>Loading medications...</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- TAB 3: CARETAKER & PATIENTS HUB -->
+    <section id="tab-caretaker" class="view-pane">
+      
+      <!-- Page Header & Overview -->
+      <div style="margin-bottom: var(--space-5); margin-top: var(--space-2); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap;">
+        <div>
+          <h1 style="font-size: 26px; font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-1); letter-spacing: -0.5px;">
+            Care Team
+          </h1>
+          <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.5;">
+            Monitor medication schedules and patient alerts.
+          </p>
+        </div>
+        <div id="caretaker-patient-count-badge" class="dose-badge status-pending" style="font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 20px;">
+          0 Connected Patients
+        </div>
+      </div>
+
+      <!-- Priority / Attention Summary Area -->
+      <div class="glass-card" style="padding: var(--space-4); margin-bottom: var(--space-5); display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); text-align: center;" id="caretaker-summary-grid">
+        <div style="border-right: 1px solid var(--border-clean); padding: 4px 0;">
+          <div style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">Patients</div>
+          <div id="caretaker-stat-patients" style="font-size: 20px; font-weight: 700; color: var(--text-primary);">0</div>
+        </div>
+        <div style="border-right: 1px solid var(--border-clean); padding: 4px 0;">
+          <div style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">Pending</div>
+          <div id="caretaker-stat-pending" style="font-size: 20px; font-weight: 700; color: var(--brand-warning);">0</div>
+        </div>
+        <div style="border-right: 1px solid var(--border-clean); padding: 4px 0;">
+          <div style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">Escalated</div>
+          <div id="caretaker-stat-escalated" style="font-size: 20px; font-weight: 700; color: var(--brand-danger);">0</div>
+        </div>
+        <div style="padding: 4px 0;">
+          <div style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">SOS Alerts</div>
+          <div id="caretaker-stat-sos" style="font-size: 20px; font-weight: 700; color: var(--brand-danger);">0</div>
+        </div>
+      </div>
+
+      <!-- Priority SOS Alerts Feed -->
+      <div class="glass-card" id="caretaker-sos-alerts-section" style="display: none; border: 2px solid var(--brand-danger); margin-bottom: var(--space-5); padding: var(--space-5); background: rgba(220, 38, 38, 0.02);">
+        <div class="card-title" style="margin-bottom: var(--space-4); border-bottom: 1px solid rgba(220, 38, 38, 0.1); padding-bottom: var(--space-2);">
+          <span style="font-size: 18px; font-weight: 700; color: var(--brand-danger); display: flex; align-items: center; gap: var(--space-2);">
+            <span>🚨</span> EMERGENCY SOS ALERTS
+          </span>
+        </div>
+        <div id="caretaker-sos-alerts-list" style="display: flex; flex-direction: column; gap: var(--space-3);">
+          <!-- Dynamic active SOS alerts -->
+        </div>
+      </div>
+
+      <!-- Escalated Needs Attention Feed -->
+      <div class="glass-card" id="caretaker-escalated-section" style="display: none; border: 1px solid var(--brand-warning); margin-bottom: var(--space-5); padding: var(--space-5); background: rgba(234, 88, 12, 0.02);">
+        <div class="card-title" style="margin-bottom: var(--space-4); border-bottom: 1px solid rgba(234, 88, 12, 0.1); padding-bottom: var(--space-2);">
+          <span style="font-size: 18px; font-weight: 700; color: var(--brand-warning); display: flex; align-items: center; gap: var(--space-2);">
+            <span>⚠️</span> Medication Overdue Alerts
+          </span>
+        </div>
+        <div id="caretaker-escalated-list" style="display: flex; flex-direction: column; gap: var(--space-3);">
+          <!-- Dynamic active escalations across patients -->
+        </div>
+      </div>
+
+      <!-- Caretaker Patient Management -->
+      <div class="glass-card" style="padding: var(--space-5); margin-bottom: var(--space-5);">
+        <div class="card-title" style="margin-bottom: var(--space-4);">
+          <span style="font-size: 18px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: var(--space-2);">
+            <span>🤝</span> Connected Patients Catalog
+          </span>
+        </div>
+        <div id="caretaker-patient-list" style="display: flex; flex-direction: column; gap: var(--space-3);">
+          <!-- Patient cards dynamically populated -->
+        </div>
+      </div>
+
+      <!-- Link Patient Form (Visible for Caretakers) -->
+      <div class="glass-card" style="padding: var(--space-5);">
+        <div class="card-title" style="margin-bottom: var(--space-4);">
+          <span style="font-size: 18px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: var(--space-2);">
+            <span>🔗</span> Link Registered Patient
+          </span>
+        </div>
+        <form id="link-patient-form" style="display: flex; flex-direction: column; gap: var(--space-4);">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" style="font-weight: 600; margin-bottom: var(--space-1); display: block;">Patient Email Address</label>
+            <input type="email" id="link-patient-email" class="form-control" placeholder="patient@example.com" required/>
+          </div>
+          <button type="submit" class="btn-primary">Link Patient to My Account</button>
+        </form>
+      </div>
+
+    </section>
+
+    <!-- TAB 4: PROFILE & SETTINGS VIEW -->
+    <section id="tab-profile" class="view-pane">
+      
+      <!-- Page Header & Subtitle -->
+      <div style="margin-bottom: var(--space-5); margin-top: var(--space-2);">
+        <h1 style="font-size: 26px; font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-1); letter-spacing: -0.5px;">
+          Profile & Settings
+        </h1>
+        <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.5;">
+          Manage your personal information, health details, and account.
+        </p>
+      </div>
+
+      <!-- Profile Dynamic Identity Header Card -->
+      <div id="profile-identity-header" style="margin-bottom: var(--space-5); display: flex; align-items: center; gap: var(--space-4); background: var(--surface-card); border: 1px solid var(--border-clean); padding: var(--space-4); border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
+        <!-- Populated dynamically in renderProfileTab() -->
+      </div>
+
+      <!-- Main Profile Update Form -->
+      <form id="profile-edit-form" style="display: flex; flex-direction: column; gap: var(--space-5); margin-bottom: var(--space-5);">
+        
+        <!-- CARD 1: PERSONAL INFORMATION (Readonly) -->
+        <div class="glass-card" style="padding: var(--space-5); margin-bottom: 0;">
+          <div class="card-title" style="margin-bottom: var(--space-4); border-bottom: 1px solid var(--border-clean); padding-bottom: var(--space-2);">
+            <span style="font-size: 16px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: var(--space-2);">
+              <span>👤</span> Personal Information
+            </span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: var(--space-4);">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" style="font-weight: 600; margin-bottom: var(--space-1); display: block;">Full Name</label>
+              <input type="text" id="prof-name" class="form-control" style="background: var(--surface-subtle); color: var(--text-secondary); cursor: not-allowed;" readonly/>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" style="font-weight: 600; margin-bottom: var(--space-1); display: block;">Email Address</label>
+              <input type="email" id="prof-email" class="form-control" style="background: var(--surface-subtle); color: var(--text-secondary); cursor: not-allowed;" readonly/>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" style="font-weight: 600; margin-bottom: var(--space-1); display: block;">Account Role</label>
+              <input type="text" id="prof-role" class="form-control" style="background: var(--surface-subtle); color: var(--text-secondary); cursor: not-allowed;" readonly/>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 2: HEALTH INFORMATION -->
+        <div class="glass-card" style="padding: var(--space-5); margin-bottom: 0;">
+          <div class="card-title" style="margin-bottom: var(--space-4); border-bottom: 1px solid var(--border-clean); padding-bottom: var(--space-2);">
+            <span style="font-size: 16px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: var(--space-2);">
+              <span>📋</span> Health Information
+            </span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: var(--space-4);">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" style="font-weight: 600; margin-bottom: var(--space-1); display: block;">Medical Conditions / Health Notes</label>
+              <textarea id="prof-conditions" class="form-control" rows="3" placeholder="e.g. Hypertension, Asthma, Type 2 Diabetes" style="padding: var(--space-3); resize: vertical;"></textarea>
+              <p style="font-size: 12px; color: var(--text-muted); margin-top: 6px; line-height: 1.4;">
+                🔒 Keep this information accurate so your care team can respond appropriately.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 3: EMERGENCY CONTACT -->
+        <div class="glass-card" style="padding: var(--space-5); margin-bottom: 0;">
+          <div class="card-title" style="margin-bottom: var(--space-4); border-bottom: 1px solid var(--border-clean); padding-bottom: var(--space-2);">
+            <span style="font-size: 16px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: var(--space-2);">
+              <span>📞</span> Emergency Contact
+            </span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: var(--space-4);">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" style="font-weight: 600; margin-bottom: var(--space-1); display: block;">Emergency Contact Name</label>
+              <input type="text" id="prof-emergency-name" class="form-control" placeholder="e.g. Sarah Smith (Daughter)"/>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" style="font-weight: 600; margin-bottom: var(--space-1); display: block;">Emergency Contact Phone</label>
+              <input type="tel" id="prof-emergency-phone" class="form-control" placeholder="e.g. +1 555 019 2831"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- FORM SUBMIT BUTTON -->
+        <button type="submit" class="btn-primary" style="margin-top: var(--space-1);">
+          Save Profile Updates
+        </button>
+
+      </form>
+
+      <!-- CARD 4: CARE TEAM / LINKED RELATIONSHIPS -->
+      <div class="glass-card" style="padding: var(--space-5); margin-bottom: var(--space-5);">
+        <div class="card-title" style="margin-bottom: var(--space-4); border-bottom: 1px solid var(--border-clean); padding-bottom: var(--space-2);">
+          <span style="font-size: 16px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: var(--space-2);">
+            <span>🤝</span> Care Team & Connections
+          </span>
+        </div>
+        <div id="profile-care-team-section">
+          <!-- Populated dynamically in renderProfileTab() -->
+        </div>
+      </div>
+
+      <!-- CARD 5: ACCOUNT & SECURITY -->
+      <div class="glass-card" style="padding: var(--space-5); margin-bottom: var(--space-5);">
+        <div class="card-title" style="margin-bottom: var(--space-4); border-bottom: 1px solid var(--border-clean); padding-bottom: var(--space-2);">
+          <span style="font-size: 16px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: var(--space-2);">
+            <span>🔒</span> Password & Security
+          </span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+          <button type="button" class="btn-secondary" onclick="App.handleProfilePasswordReset()">
+            <span>🔑</span> Send Password Reset Email
+          </button>
+          <button type="button" class="btn-secondary" style="color: var(--brand-warning); border-color: rgba(234, 88, 12, 0.2);" onclick="App.showAuthModal(true)">
+            <span>🔄</span> Switch Active User Account
+          </button>
+        </div>
+      </div>
+
+      <!-- CARD 6: ACCOUNT OPTIONS (LOGOUT) -->
+      <div class="glass-card" style="padding: var(--space-5); margin-bottom: var(--space-5);">
+        <div class="card-title" style="margin-bottom: var(--space-3);">
+          <span style="font-size: 16px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: var(--space-2);">
+            <span>🚪</span> Account Actions
+          </span>
+        </div>
+        <button class="btn-secondary" style="width: 100%; color: var(--brand-danger); border-color: rgba(220, 38, 38, 0.2);" onclick="App.logout()">
+          <span>Log Out of Account</span>
+        </button>
+      </div>
+
+      <!-- CARD 7: TEMPORARY PRODUCTION DIAGNOSTIC CONTAINER -->
+      <div id="profile-dev-diagnostic-card" style="margin-bottom: var(--space-5);"></div>
+
+      <!-- CARD 8: DANGER ZONE -->
+      <div class="glass-card" style="padding: var(--space-5); border: 1.5px solid rgba(220, 38, 38, 0.25); background: rgba(220, 38, 38, 0.02); margin-bottom: var(--space-4);">
+        <div class="card-title" style="margin-bottom: var(--space-2); padding-bottom: var(--space-1);">
+          <span style="font-size: 16px; font-weight: 700; color: var(--brand-danger); display: flex; align-items: center; gap: var(--space-2);">
+            <span>⚠️</span> Danger Zone
+          </span>
+        </div>
+        <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin: 0 0 var(--space-3) 0;">
+          Deleting your account permanently removes your MedCam account credentials, active prescriptions, linked caretaker associations, and all associated dose history. This operation is irreversible.
+        </p>
+        <button class="btn-primary" id="btn-delete-account" style="background: var(--brand-danger);">
+          🗑️ Permanently Delete My Account
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- 4-TAB BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav" role="tablist" aria-label="Application Navigation">
+    <button class="nav-item active" data-tab="tab-dashboard" role="tab" aria-selected="true" aria-controls="tab-dashboard" id="btn-nav-dashboard">
+      <div class="nav-icon-wrapper">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      </div>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" data-tab="tab-medicines" role="tab" aria-selected="false" aria-controls="tab-medicines" id="btn-nav-medicines">
+      <div class="nav-icon-wrapper">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10.5C3.67 10.5 3 11.17 3 12s.67 1.5 1.5 1.5h15c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5h-15zM10.5 4.5C10.5 3.67 11.17 3 12 3s1.5.67 1.5 1.5v15c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5v-15z"/></svg>
+      </div>
+      <span>Meds</span>
+    </button>
+    <button class="nav-item" data-tab="tab-caretaker" id="btn-nav-caretaker" role="tab" aria-selected="false" aria-controls="tab-caretaker">
+      <div class="nav-icon-wrapper">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+      </div>
+      <span id="nav-caretaker-label">Caretaker</span>
+    </button>
+    <button class="nav-item" data-tab="tab-profile" role="tab" aria-selected="false" aria-controls="tab-profile" id="btn-nav-profile">
+      <div class="nav-icon-wrapper">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      </div>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+  <!-- AUTHENTICATION MODAL (LOGIN / REGISTER) -->
+  <div id="auth-modal" style="position:fixed; inset:0; z-index:3000; background:rgba(15,23,42,0.45); backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; padding:20px;">
+    <div class="glass-card" style="width:100%; max-width:400px; margin:0; border-color:var(--accent-emerald-glow); position:relative;">
+      <!-- Close Button -->
+      <button onclick="App.showAuthModal(false)" style="position:absolute; top:14px; right:16px; background:transparent; border:none; color:var(--text-muted); font-size:20px; cursor:pointer;" title="Dismiss modal">✕</button>
+
+      <div style="text-align:center; margin-bottom:20px;">
+        <div style="font-size:36px; margin-bottom:6px;">💊</div>
+        <h2 id="auth-modal-title" style="font-size:22px; font-weight:700;">MedCam Account</h2>
+        <p style="font-size:12px; color:var(--text-muted);">Patient Care & Medicine Tracker</p>
+      </div>
+
+      <form id="auth-form" data-mode="login">
+        <div class="form-group" id="auth-name-group" style="display:none;">
+          <label class="form-label">Full Name</label>
+          <input type="text" id="auth-name" class="form-control" placeholder="John Doe"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" id="auth-email" class="form-control" placeholder="user@example.com" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" id="auth-password" class="form-control" placeholder="••••••••" required/>
+        </div>
+        <div class="form-group" id="auth-role-group" style="display:none;">
+          <label class="form-label">Register As</label>
+          <select id="auth-role" class="form-control">
+            <option value="patient">Patient (Intake & Schedules)</option>
+            <option value="caretaker">Caretaker (Monitor Linked Patients)</option>
+          </select>
+        </div>
+        <button type="submit" id="auth-submit-btn" class="btn-primary" style="margin-top:10px;">Sign In</button>
+      </form>
+
+      <div style="text-align:center; margin-top:16px; display:flex; flex-direction:column; gap:8px;">
+        <a href="#" id="toggle-auth-mode" style="font-size:13px; color:var(--accent-emerald); text-decoration:none; font-weight:600;">Don't have an account? Register here</a>
+        <a href="#" id="forgot-password-link" style="font-size:12px; color:var(--text-muted); text-decoration:underline;">Forgot Password? Reset here</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEND CARE ALERT MODAL (For Caretakers) -->
+  <div id="care-alert-modal" style="position:fixed; inset:0; z-index:3000; background:rgba(15,23,42,0.45); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; padding:20px;">
+    <div class="glass-card" style="width:100%; max-width:400px; margin:0; border-color:var(--accent-amber-glow); position:relative;">
+      <button onclick="document.getElementById('care-alert-modal').style.display='none'" style="position:absolute; top:14px; right:16px; background:transparent; border:none; color:var(--text-muted); font-size:20px; cursor:pointer;">✕</button>
+
+      <div style="text-align:center; margin-bottom:16px;">
+        <div style="font-size:32px;">📢</div>
+        <h3 style="font-size:18px; font-weight:700;">Send Patient Alert</h3>
+        <p style="font-size:12px; color:var(--text-muted);" id="care-alert-target-name">Target Patient</p>
+      </div>
+
+      <form id="send-patient-alert-form">
+        <input type="hidden" id="care-alert-target-id"/>
+        <div class="form-group">
+          <label class="form-label">Alert Message</label>
+          <input type="text" id="care-alert-msg" class="form-control" placeholder="e.g. Please remember to take evening insulin!" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Severity Level</label>
+          <select id="care-alert-type" class="form-control">
+            <option value="warning">⚠️ Warning / Reminder</option>
+            <option value="info">ℹ️ Care Notice</option>
+            <option value="error">🚨 Urgent Alert</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary" style="background:linear-gradient(135deg, var(--accent-amber), #d97706);">Broadcast Alert to Patient</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CARETAKER MEDICATION MANAGEMENT MODAL (List, View, Refill, Actions) -->
+  <div id="caretaker-med-modal" role="dialog" aria-modal="true" aria-labelledby="caretaker-med-modal-title" style="position:fixed; inset:0; z-index:3000; background:rgba(15,23,42,0.55); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; padding:16px;">
+    <div class="glass-card" style="width:100%; max-width:680px; max-height:90vh; margin:0; position:relative; display:flex; flex-direction:column; padding:0; overflow:hidden; box-shadow:var(--shadow-lg);">
+      <!-- Modal Top Header -->
+      <div style="padding:20px 24px; border-bottom:1px solid var(--border-clean); display:flex; align-items:flex-start; justify-content:space-between; gap:16px; background:var(--surface-card);">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:22px;">💊</span>
+            <h3 id="caretaker-med-modal-title" style="font-size:18px; font-weight:700; color:var(--text-primary); margin:0;">Patient Medications</h3>
+          </div>
+          <p id="caretaker-med-modal-patient-info" style="font-size:13px; color:var(--text-secondary); margin:4px 0 0 0;">
+            Managing medication regimen for patient
+          </p>
+        </div>
+        <button onclick="App.closeCaretakerMedManager()" aria-label="Close medication manager dialog" style="background:transparent; border:none; color:var(--text-muted); font-size:22px; cursor:pointer; padding:4px; line-height:1; border-radius:var(--radius-sm);">✕</button>
+      </div>
+
+      <!-- Action Toolbar -->
+      <div style="padding:14px 24px; background:var(--surface-subtle); border-bottom:1px solid var(--border-clean); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+        <span style="font-size:13px; font-weight:600; color:var(--text-secondary);" id="caretaker-med-modal-count">0 Medications</span>
+        <button class="btn-primary" style="width:auto; height:38px; padding:0 16px; font-size:13px; font-weight:700; border-radius:var(--radius-sm);" onclick="App.openCaretakerAddMedModal()" id="btn-caretaker-add-med">
+          ➕ Add Medicine
+        </button>
+      </div>
+
+      <!-- Scrollable Medication List -->
+      <div id="caretaker-patient-med-list" style="padding:20px 24px; overflow-y:auto; max-height:calc(90vh - 160px); display:flex; flex-direction:column; gap:14px;">
+        <div class="empty-state">
+          <div class="empty-icon">⏳</div>
+          <p>Loading patient medications...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARETAKER ADD / EDIT MEDICINE FORM MODAL -->
+  <div id="caretaker-med-form-modal" role="dialog" aria-modal="true" aria-labelledby="caretaker-form-title" style="position:fixed; inset:0; z-index:3100; background:rgba(15,23,42,0.65); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; padding:16px; overflow-y:auto;">
+    <div class="glass-card" style="width:100%; max-width:620px; max-height:92vh; margin:auto; position:relative; display:flex; flex-direction:column; padding:0; overflow:hidden; box-shadow:var(--shadow-lg);">
+      <!-- Modal Header -->
+      <div style="padding:18px 24px; border-bottom:1px solid var(--border-clean); display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--surface-card);">
+        <div>
+          <h3 id="caretaker-form-title" style="font-size:18px; font-weight:700; color:var(--text-primary); margin:0;">Schedule Medicine</h3>
+          <p id="caretaker-form-subtitle" style="font-size:12px; color:var(--text-secondary); margin:2px 0 0 0;">Explicitly assigning medication to patient</p>
+        </div>
+        <button type="button" onclick="App.closeCaretakerMedFormModal()" aria-label="Close medication form" style="background:transparent; border:none; color:var(--text-muted); font-size:20px; cursor:pointer; padding:4px;">✕</button>
+      </div>
+
+      <!-- Form Container (Scrollable) -->
+      <form id="caretaker-med-form" style="padding:20px 24px; overflow-y:auto; max-height:calc(92vh - 140px); display:flex; flex-direction:column; gap:16px;">
+        <input type="hidden" id="cm-patient-id"/>
+        <input type="hidden" id="cm-med-id"/>
+
+        <!-- Section 1: Basic Identifiers -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" style="font-weight:600; font-size:13px; margin-bottom:4px; display:block;">Medicine Name <span style="color:var(--brand-danger);">*</span></label>
+            <input type="text" id="cm-name" class="form-control" placeholder="e.g. Metformin" required/>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" style="font-weight:600; font-size:13px; margin-bottom:4px; display:block;">Generic / Clinical Name</label>
+            <input type="text" id="cm-generic" class="form-control" placeholder="e.g. Metformin Hydrochloride"/>
+          </div>
+        </div>
+
+        <!-- Section 2: Form, Strength & Dosage -->
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" style="font-weight:600; font-size:13px; margin-bottom:4px; display:block;">Type</label>
+            <select id="cm-type" class="form-control">
+              <option value="tablet">💊 Tablet</option>
+              <option value="capsule">💊 Capsule</option>
+              <option value="syrup">🧪 Syrup / Liquid</option>
+              <option value="injection">💉 Injection</option>
+              <option value="inhaler">💨 Inhaler</option>
+              <option value="drops">💧 Drops</option>
+              <option value="other">🩹 Other</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" style="font-weight:600; font-size:13px; margin-bottom:4px; display:block;">Strength</label>
+            <input type="text" id="cm-strength" class="form-control" placeholder="e.g. 500mg"/>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" style="font-weight:600; font-size:13px; margin-bottom:4px; display:block;">Unit</label>
+            <input type="text" id="cm-unit" class="form-control" placeholder="e.g. tablet"/>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" style="font-weight:600; font-size:13px; margin-bottom:4px; display:block;">Dosage Intake Instruction <span style="color:var(--brand-danger);">*</span></label>
+            <input type="text" id="cm-dosage" class="form-control" placeholder="e.g. 1 tablet (500mg)" required/>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" style="font-weight:600; font-size:13px; margin-bottom:4px; display:block;">Meal Instruction</label>
+            <select id="cm-meal" class="form-control">
+              <option value="after">🍽 After Meal</option>
+              <option value="before">🍽 Before Meal</option>
+              <option value="with">🍽 With Meal</option>
+              <option value="none">🍽 No Restriction</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Section 3: Schedule & Times -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" style="font-weight:600; font-size:13px; margin-bottom:4px; display:block;">Primary Intake Time <span style="color:var(--brand-danger);">*</span></label>
+            <input type="time" id="cm-time" class="form-control" value="09:00" required/>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" style="font-weight:600; font-size:13px; margin-bottom:4px; display:block;">Frequency Pattern</label>
+            <select id="cm-frequency" class="form-control" onchange="App.handleCaretakerFrequencyChange(this.value)">
+              <option value="daily">📅 Daily (Every day)</option>
+              <option value="every_x_hours">⏰ Every X Hours</option>
+              <option value="specific_days">🗓 Specific Days of Week</option>
+              <option value="weekly">📆 Weekly</option>
+              <option value="monthly">🌙 Monthly</option>
+              <option value="custom">✏️ Custom Schedule</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Conditional Frequency Options -->
+        <div id="cm-freq-options" style="display:none; padding:12px; background:var(--surface-subtle); border-radius:var(--radius-sm); border:1px solid var(--border-clean);">
+          <!-- Populated dynamically based on frequency selection -->
+        </div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" style="font-weight:600; font-size:13px; margin-bottom:4px; display:block;">Additional Reminder Times (optional, comma-separated)</label>
+          <input type="text" id="cm-reminder-times" class="form-control" placeholder="e.g. 08:00, 14:00, 20:00"/>
+          <span style="font-size:11px; color:var(--text-muted); margin-top:2px; display:block;">Leave blank to use only the Primary Intake Time.</span>
+        </div>
+
+        <!-- Section 4: Inventory & Stock Controls -->
+        <div style="padding:12px; background:var(--surface-subtle); border-radius:var(--radius-sm); border:1px solid var(--border-clean); display:flex; flex-direction:column; gap:12px;">
+          <div style="font-size:13px; font-weight:700; color:var(--text-primary); display:flex; align-items:center; gap:6px;">
+            <span>📦</span> Stock & Refill Settings
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" style="font-size:11px; font-weight:600; margin-bottom:2px; display:block;">Current Stock</label>
+              <input type="number" id="cm-stock" class="form-control" value="30" min="0" required/>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" style="font-size:11px; font-weight:600; margin-bottom:2px; display:block;">Per Dose Qty</label>
+              <input type="number" id="cm-qty-dose" class="form-control" value="1" min="1" required/>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" style="font-size:11px; font-weight:600; margin-bottom:2px; display:block;">Low Threshold</label>
+              <input type="number" id="cm-threshold" class="form-control" value="10" min="0" required/>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" style="font-size:11px; font-weight:600; margin-bottom:2px; display:block;">Refill Amount</label>
+              <input type="number" id="cm-refill-qty" class="form-control" value="30" min="1" required/>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 5: Therapy Dates & Instructions -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" style="font-weight:600; font-size:13px; margin-bottom:4px; display:block;">Start Date</label>
+            <input type="date" id="cm-start-date" class="form-control"/>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" style="font-weight:600; font-size:13px; margin-bottom:4px; display:block;">End Date (leave blank if ongoing)</label>
+            <input type="date" id="cm-end-date" class="form-control"/>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" style="font-weight:600; font-size:13px; margin-bottom:4px; display:block;">Clinical Instructions / Notes for Patient</label>
+          <input type="text" id="cm-instructions" class="form-control" placeholder="e.g. Take with a full glass of water. Avoid grapefruit juice."/>
+        </div>
+
+        <!-- Section 6: Escalation & Status -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:center;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" style="font-weight:600; font-size:13px; margin-bottom:4px; display:block;">Overdue Grace Period (Mins)</label>
+            <input type="number" id="cm-grace-period" class="form-control" value="30" min="5" max="180"/>
+          </div>
+          <div style="padding-top:18px;">
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--text-primary); cursor:pointer;">
+              <input type="checkbox" id="cm-paused" style="width:18px; height:18px; accent-color:var(--brand-warning);"/>
+              <span>⏸ Pause Active Reminders</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Submit & Cancel Actions -->
+        <div style="display:flex; gap:12px; margin-top:8px; padding-top:12px; border-top:1px solid var(--border-clean);">
+          <button type="button" class="btn-secondary" style="flex:1;" onclick="App.closeCaretakerMedFormModal()">
+            Cancel
+          </button>
+          <button type="submit" id="caretaker-form-submit-btn" class="btn-primary" style="flex:2;">
+            Save Medication
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- AI HEALTH & SYMPTOM GUIDE MODAL -->
+  <div id="ai-health-guide-modal" role="dialog" aria-modal="true" aria-labelledby="ai-guide-modal-title" style="position:fixed; inset:0; z-index:3200; background:rgba(15,23,42,0.65); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; padding:16px; overflow-y:auto;">
+    <div class="glass-card" style="width:100%; max-width:640px; max-height:92vh; margin:auto; position:relative; display:flex; flex-direction:column; padding:0; overflow:hidden; box-shadow:var(--shadow-lg);">
+      
+      <!-- Modal Header -->
+      <div style="padding:18px 24px; border-bottom:1px solid var(--border-clean); display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--surface-card);">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:22px;">🩺</span>
+          <div>
+            <h3 id="ai-guide-modal-title" style="font-size:18px; font-weight:700; color:var(--text-primary); margin:0;">AI Health &amp; Symptom Guide</h3>
+            <p style="font-size:12px; color:var(--text-secondary); margin:2px 0 0 0;">Informational health triage and next-step recommendations</p>
+          </div>
+        </div>
+        <button type="button" onclick="App.closeHealthGuideModal()" aria-label="Close AI Health Guide" style="background:transparent; border:none; color:var(--text-muted); font-size:20px; cursor:pointer; padding:6px; line-height:1; border-radius:var(--radius-sm);">✕</button>
+      </div>
+
+      <!-- Modal Body (Scrollable) -->
+      <div id="ai-guide-body-container" style="padding:20px 24px; overflow-y:auto; max-height:calc(92vh - 80px);">
+        
+        <!-- Form View -->
+        <form id="ai-health-guide-form" style="display:flex; flex-direction:column; gap:16px;">
+          
+          <!-- Mandatory Medical Disclaimer Banner -->
+          <div style="padding:14px; background:var(--surface-subtle); border:1px solid var(--border-clean); border-radius:var(--radius-sm);">
+            <div style="display:flex; align-items:flex-start; gap:8px; margin-bottom:8px;">
+              <span style="font-size:16px; line-height:1.2;">⚠️</span>
+              <p style="font-size:12px; color:var(--text-secondary); line-height:1.5; margin:0;">
+                <strong>Medical Notice:</strong> This tool provides general health information and does not diagnose conditions, prescribe medicines, or replace a qualified healthcare professional.
+              </p>
+            </div>
+            <label style="display:flex; align-items:flex-start; gap:8px; font-size:12px; font-weight:600; color:var(--text-primary); cursor:pointer; padding-top:4px;">
+              <input type="checkbox" id="ai-guide-disclaimer-check" required style="margin-top:2px; width:16px; height:16px; accent-color:var(--brand-primary); cursor:pointer;" onchange="App.handleHealthGuideDisclaimerToggle(this.checked)"/>
+              <span>I acknowledge that this is informational guidance only and not a medical diagnosis.</span>
+            </label>
+          </div>
+
+          <!-- Symptoms Textarea -->
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="ai-guide-symptoms" style="font-weight:600; font-size:13px; margin-bottom:4px; display:block;">
+              What symptoms are you experiencing? <span style="color:var(--brand-danger);">*</span>
+            </label>
+            <textarea id="ai-guide-symptoms" class="form-control" rows="3" maxlength="500" placeholder="e.g. Mild headache and low-grade fever starting yesterday afternoon..." style="resize:vertical; font-size:13px; line-height:1.4;" oninput="App.updateHealthGuideCharCount('symptoms', this.value.length, 500)"></textarea>
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted); margin-top:4px;">
+              <span>Describe what you're feeling, where it occurs, and any important changes.</span>
+              <span id="ai-guide-symptoms-count">0 / 500</span>
+            </div>
+          </div>
+
+          <!-- Duration & Severity Selects -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="ai-guide-duration" style="font-weight:600; font-size:13px; margin-bottom:4px; display:block;">
+                Duration <span style="color:var(--brand-danger);">*</span>
+              </label>
+              <select id="ai-guide-duration" class="form-control" style="font-size:13px; height:40px;">
+                <option value="less_than_day">Less than a day</option>
+                <option value="1_to_3_days" selected>1 – 3 days</option>
+                <option value="4_to_7_days">4 – 7 days</option>
+                <option value="1_to_2_weeks">1 – 2 weeks</option>
+                <option value="more_than_2_weeks">More than 2 weeks</option>
+                <option value="chronic">Chronic / recurring</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="ai-guide-severity" style="font-weight:600; font-size:13px; margin-bottom:4px; display:block;">
+                Severity <span style="color:var(--brand-danger);">*</span>
+              </label>
+              <select id="ai-guide-severity" class="form-control" style="font-size:13px; height:40px;">
+                <option value="mild" selected>Mild</option>
+                <option value="moderate">Moderate</option>
+                <option value="severe">Severe</option>
+                <option value="critical">Critical</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Existing Conditions (Optional) -->
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="ai-guide-conditions" style="font-weight:600; font-size:13px; margin-bottom:4px; display:block;">
+              Existing health conditions (optional)
+            </label>
+            <textarea id="ai-guide-conditions" class="form-control" rows="2" maxlength="300" placeholder="e.g. Asthma, High Blood Pressure (optional)" style="resize:vertical; font-size:13px; line-height:1.4;" oninput="App.updateHealthGuideCharCount('conditions', this.value.length, 300)"></textarea>
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted); margin-top:4px;">
+              <span>Only what you choose to enter here is sent for analysis.</span>
+              <span id="ai-guide-conditions-count">0 / 300</span>
+            </div>
+          </div>
+
+          <!-- Submit & Cancel Buttons -->
+          <div style="display:flex; gap:12px; margin-top:6px; padding-top:14px; border-top:1px solid var(--border-clean);">
+            <button type="button" class="btn-secondary" style="flex:1;" onclick="App.closeHealthGuideModal()">
+              Cancel
+            </button>
+            <button type="submit" id="btn-submit-health-guide" class="btn-primary" style="flex:2;" disabled>
+              ✨ Analyze Symptoms
+            </button>
+          </div>
+        </form>
+
+        <!-- Loading State View -->
+        <div id="ai-guide-loading" style="display:none; text-align:center; padding:32px 16px;">
+          <div style="font-size:36px; margin-bottom:12px; animation:spin 2s linear infinite; display:inline-block;">⚙️</div>
+          <h4 style="font-size:16px; font-weight:700; color:var(--text-primary); margin-bottom:6px;">Analyzing your symptoms securely...</h4>
+          <p style="font-size:13px; color:var(--text-secondary); max-width:380px; margin:0 auto; line-height:1.4;">
+            Evaluating reported symptoms against clinical safety guidelines to generate informational guidance.
+          </p>
+        </div>
+
+        <!-- Error State View -->
+        <div id="ai-guide-error" style="display:none; padding:20px; background:rgba(220,38,38,0.06); border:1px solid rgba(220,38,38,0.25); border-radius:var(--radius-md); text-align:center;">
+          <div style="font-size:28px; margin-bottom:8px;">⚠️</div>
+          <h4 style="font-size:15px; font-weight:700; color:var(--brand-danger); margin-bottom:6px;">Analysis Notice</h4>
+          <p id="ai-guide-error-text" style="font-size:13px; color:var(--text-secondary); line-height:1.5; margin-bottom:14px;">
+            Unable to complete health guidance analysis.
+          </p>
+          <button type="button" class="btn-secondary" style="width:auto; padding:0 20px; height:36px; font-size:12px; margin:0 auto;" onclick="App.resetHealthGuideForm()">
+            Try Again
+          </button>
+        </div>
+
+        <!-- Structured Results View -->
+        <div id="ai-guide-results" style="display:none; flex-direction:column; gap:16px;">
+          <!-- Dynamically populated safely via DOM creation in App.renderHealthGuideResults -->
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Scripts -->
+  <script type="module" src="js/firebase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/offline-store.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/escalation.js"></script>
+  <script src="js/health-guide.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

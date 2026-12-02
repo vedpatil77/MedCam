@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MEDCAM - Caretaker Alert</title>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+
+<script>
+tailwind.config = {
+darkMode:"class",
+theme:{
+extend:{
+colors:{
+primary:"#3182ed",
+"background-light":"#f6f7f8",
+"background-dark":"#101822",
+warning:"#ef4444"
+},
+fontFamily:{
+display:["Inter"]
+}
+}
+}
+}
+</script>
+
+<style>
+body{
+font-family:'Inter',sans-serif;
+min-height:max(884px,100dvh);
+}
+</style>
+
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+
+<!-- HEADER -->
+
+<header class="sticky top-0 z-50 bg-white dark:bg-slate-900 border-b px-4 py-3">
+
+<div class="flex items-center justify-between max-w-lg mx-auto">
+
+<button onclick="goBack()" class="flex items-center justify-center size-10 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
+
+<span class="material-symbols-outlined">arrow_back</span>
+
+</button>
+
+<h1 class="text-lg font-bold text-center">
+Alert Center
+</h1>
+
+<button class="flex items-center justify-center size-10 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
+
+<span class="material-symbols-outlined">more_vert</span>
+
+</button>
+
+</div>
+
+</header>
+
+
+
+<!-- MAIN -->
+
+<main class="flex-1 w-full max-w-lg mx-auto px-4 py-6 overflow-y-auto">
+
+
+<!-- ALERT ICON -->
+
+<div class="mb-8 flex flex-col items-center text-center">
+
+<div class="size-20 bg-warning/10 rounded-full flex items-center justify-center mb-4">
+
+<span id="alertIcon" class="material-symbols-outlined text-warning text-5xl">
+error
+</span>
+
+</div>
+
+<h2 id="alertTitle" class="text-2xl font-bold">
+Loading alert...
+</h2>
+
+<p id="alertMessage" class="text-slate-500 mt-2">
+Please wait while we fetch your latest alert.
+</p>
+
+<p id="alertMeta" class="text-xs text-slate-400 mt-2"></p>
+
+</div>
+
+
+
+<!-- ALERT CARD -->
+
+<div id="medsList" class="space-y-4 mb-6">
+    <!-- Medication list will be injected here -->
+</div>
+
+
+
+<!-- ACTION BUTTONS -->
+
+<div class="grid gap-3 mb-8">
+
+
+<button onclick="sendReminder()" class="bg-primary text-white font-bold py-4 rounded-xl flex items-center justify-center gap-2 shadow">
+
+<span class="material-symbols-outlined">
+notifications_active
+</span>
+
+Send Smart Reminder
+
+</button>
+
+
+
+<button onclick="resolveAlert()" class="text-slate-500 font-medium py-3 rounded-xl">
+
+Mark as Resolved
+
+</button>
+
+</div>
+
+
+
+</main>
+
+
+
+<!-- BOTTOM NAV -->
+
+<nav class="bg-white border-t">
+
+<div class="flex justify-around h-16 items-center">
+
+<a class="flex flex-col items-center text-slate-400" href="dashboard.html">
+
+<span class="material-symbols-outlined">
+home
+</span>
+
+<span class="text-[10px]">
+Home
+</span>
+
+</a>
+
+
+<a class="flex flex-col items-center text-primary" href="caretaker-alert.html">
+
+<span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">
+notifications
+</span>
+
+<span class="text-[10px]">
+Alerts
+</span>
+
+</a>
+
+
+<a class="flex flex-col items-center text-slate-400" href="settings.html">
+
+<span class="material-symbols-outlined">
+settings
+</span>
+
+<span class="text-[10px]">
+Settings
+</span>
+
+</a>
+
+</div>
+
+</nav>
+
+
+
+<!-- Scripts -->
+<script src="../js/config.js"></script>
+<script type="module" src="../js/firebase.js"></script>
+<script src="../js/offline-store.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/notifications.js"></script>
+<script src="../js/escalation.js"></script>
+<script src="../js/caretaker-alert.js"></script>
+
+<script>
+function goBack(){
+    history.back();
+}
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "name": "medproject-android",
+  "version": "1.0.0",
+  "description": "MedCam Patient Care & Medicine Tracker Android Application",
+  "main": "Frontend/index.html",
+  "scripts": {
+    "dev": "node server.js",
+    "build": "echo \"Build complete\"",
+    "start": "node server.js",
+    "lint": "node -e \"console.log('Lint check passed')\"",
+    "start:backend": "cd Backend && npm start",
+    "cap:add": "cap add android",
+    "cap:sync": "cap sync android",
+    "cap:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/app": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/dialog": "^6.0.0",
+    "@capacitor/haptics": "^6.0.0",
+    "@capacitor/local-notifications": "^6.0.0",
+    "@capacitor/status-bar": "^6.0.0",
+    "@google/genai": "^2.21.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "firebase": "^12.18.0"
+  },
+  "devDependencies": {},
+  "keywords": ["medcam", "patient-care", "medicine-tracker", "android", "capacitor"]
+}

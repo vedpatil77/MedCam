@@ -1,0 +1,8 @@
+{
+  "name": "MedCam",
+  "description": "Patient care and medicine tracking application with dosage scheduling, alerts, and caretaker monitoring.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MEDCAM - Add Medicine</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <script>
+        tailwind.config = { theme: { extend: { colors: { primary: "#3182ed" }, fontFamily: { display: ["Inter", "sans-serif"] } } } };
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-display">
+<div class="min-h-screen">
+    <header class="flex items-center justify-between border-b bg-white px-6 py-4 sticky top-0 z-10 max-w-3xl mx-auto">
+        <button type="button" onclick="history.back()" class="rounded-full bg-slate-100 px-3 py-2" aria-label="Go back">&#8592;</button>
+        <h1 class="text-lg font-bold">Add Medicine</h1>
+        <span class="text-primary text-2xl" aria-hidden="true">&#43;</span>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 py-6">
+        <form id="medicineForm" class="space-y-6" onsubmit="event.preventDefault(); saveMedicine();">
+            <section class="rounded-2xl bg-white p-5 shadow-sm space-y-4">
+                <h2 class="text-lg font-bold">Basic information</h2>
+                <label class="block"><span class="field-label">Medicine name *</span><input id="name" required class="form-input w-full rounded-xl" placeholder="e.g. Paracetamol"></label>
+                <label class="block"><span class="field-label">Generic name <span class="font-normal text-slate-400">(optional)</span></span><input id="genericName" class="form-input w-full rounded-xl" placeholder="e.g. Acetaminophen"></label>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <label class="block"><span class="field-label">Medicine type *</span>
+                        <select id="medicineType" class="form-select w-full rounded-xl">
+                            <option value="tablet">Tablet</option><option value="capsule">Capsule</option><option value="syrup">Syrup</option><option value="injection">Injection</option><option value="drops">Drops</option><option value="cream">Cream</option><option value="other">Other</option>
+                        </select>
+                    </label>
+                    <label class="block"><span class="field-label">Strength</span><input id="strength" class="form-input w-full rounded-xl" placeholder="e.g. 500 mg"></label>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <label class="block"><span class="field-label">Dosage *</span><input id="dose" required class="form-input w-full rounded-xl" placeholder="e.g. 1"></label>
+                    <label class="block"><span class="field-label">Unit *</span><input id="unit" required class="form-input w-full rounded-xl" value="tablet" placeholder="tablet, ml, drop..."></label>
+                </div>
+            </section>
+
+            <section class="rounded-2xl bg-white p-5 shadow-sm space-y-4">
+                <h2 class="text-lg font-bold">Schedule and reminders</h2>
+                <label class="block"><span class="field-label">Schedule type *</span>
+                    <select id="frequency" class="form-select w-full rounded-xl" onchange="setFrequency(this.value)">
+                        <option value="daily">Once daily</option><option value="multiple_daily">Multiple times daily</option><option value="every_x_hours">Every X hours</option><option value="specific_days">Specific days</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="custom">Custom schedule</option>
+                    </select>
+                </label>
+                <div id="frequencyOptions" class="space-y-3"></div>
+                <div>
+                    <span class="field-label">Reminder times *</span>
+                    <div id="reminderTimes" class="space-y-2"></div>
+                    <button type="button" onclick="addReminderTime()" class="mt-2 rounded-xl border border-primary px-3 py-2 text-sm font-semibold text-primary">+ Add another reminder time</button>
+                    <p class="mt-1 text-xs text-slate-500">Each scheduled time creates its own dose and reminder.</p>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <label class="block"><span class="field-label">Start date *</span><input id="start" required class="form-input w-full rounded-xl" type="date"></label>
+                    <label class="block"><span class="field-label">End date <span class="font-normal text-slate-400">(optional)</span></span><input id="end" class="form-input w-full rounded-xl" type="date"></label>
+                </div>
+                <label class="flex items-center gap-2 text-sm"><input id="ongoing" type="checkbox" checked class="rounded" onchange="toggleEndDate(this.checked)"> No end date / ongoing medication</label>
+            </section>
+
+            <section class="rounded-2xl bg-white p-5 shadow-sm space-y-4">
+                <h2 class="text-lg font-bold">Instructions</h2>
+                <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <button type="button" class="instruction-btn" data-value="before">Before food</button>
+                    <button type="button" class="instruction-btn" data-value="after">After food</button>
+                    <button type="button" class="instruction-btn" data-value="with_food">With food</button>
+                    <button type="button" class="instruction-btn" data-value="empty_stomach">Empty stomach</button>
+                    <button type="button" class="instruction-btn" data-value="bedtime">At bedtime</button>
+                    <button type="button" class="instruction-btn" data-value="as_directed">As directed</button>
+                    <button type="button" class="instruction-btn" data-value="custom">Custom</button>
+                </div>
+                <input id="customInstructions" class="form-input w-full rounded-xl hidden" placeholder="Enter custom instructions">
+            </section>
+
+            <section class="rounded-2xl bg-white p-5 shadow-sm space-y-4">
+                <h2 class="text-lg font-bold">Stock and refill tracking</h2>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <label class="block"><span class="field-label">Current quantity *</span><input id="currentStock" required min="0" step="0.01" type="number" class="form-input w-full rounded-xl" value="30"></label>
+                    <label class="block"><span class="field-label">Quantity per dose *</span><input id="quantityPerDose" required min="0.01" step="0.01" type="number" class="form-input w-full rounded-xl" value="1"></label>
+                    <label class="block"><span class="field-label">Refill quantity</span><input id="refillQuantity" min="1" type="number" class="form-input w-full rounded-xl" value="30"></label>
+                    <label class="block"><span class="field-label">Low-stock threshold</span><input id="lowStockThreshold" min="0" type="number" class="form-input w-full rounded-xl" value="10"></label>
+                </div>
+                <p class="text-xs text-slate-500">Stock is reduced by the quantity per dose only after a dose is marked taken, and never below zero.</p>
+            </section>
+
+            <section class="rounded-2xl bg-white p-5 shadow-sm space-y-4">
+                <h2 class="text-lg font-bold">Reminder settings</h2>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <label class="block"><span class="field-label">Caretaker grace period (minutes)</span><input id="gracePeriodMinutes" min="1" type="number" class="form-input w-full rounded-xl" value="30"></label>
+                    <label class="block"><span class="field-label">Snooze intervals (minutes)</span><input id="snoozeIntervals" class="form-input w-full rounded-xl" value="5, 10, 15, 30" placeholder="5, 10, 15"></label>
+                </div>
+                <p class="text-xs text-slate-500">The Android app requests notification and exact-alarm permissions before scheduling reminders.</p>
+            </section>
+
+            <p id="formValidationMessage" class="hidden text-sm text-red-600" role="alert"></p>
+            <button id="saveButton" type="submit" class="w-full rounded-xl bg-primary h-14 text-lg font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">Save medicine</button>
+            <button type="button" onclick="history.back()" class="w-full h-12 text-slate-500">Cancel</button>
+        </form>
+    </main>
+</div>
+<style>
+    .field-label { display:block; margin-bottom:.45rem; font-size:.875rem; font-weight:600; }
+    .instruction-btn { border:1px solid #cbd5e1; border-radius:.75rem; padding:.6rem .4rem; font-size:.8rem; }
+    .instruction-btn.active { border-color:#3182ed; background:#eff6ff; color:#3182ed; font-weight:700; }
+</style>
+<script src="../js/config.js"></script>
+<script type="module" src="../js/firebase.js"></script>
+<script src="../js/offline-store.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/medicine.js"></script>
+</body>
+</html>

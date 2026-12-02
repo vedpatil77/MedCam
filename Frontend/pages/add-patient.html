@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MEDCAM - Add Patient</title>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+
+<script>
+tailwind.config = {
+    darkMode: "class",
+    theme: {
+        extend: {
+            colors: {
+                primary: "#3182ed",
+                "background-light": "#f6f7f8",
+                "background-dark": "#101822"
+            },
+            fontFamily: {
+                display: ["Inter", "sans-serif"]
+            }
+        }
+    }
+}
+</script>
+
+<style>
+body{
+    font-family:'Inter',sans-serif;
+    min-height:max(884px,100dvh);
+}
+</style>
+
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-slate-900">
+
+<div class="max-w-md mx-auto p-4">
+
+<header class="flex items-center justify-between py-4">
+    <button onclick="history.back()" class="flex items-center gap-2 text-slate-600 hover:text-slate-900">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Back
+    </button>
+    <h1 class="text-lg font-bold">Add Patient</h1>
+    <div class="w-8"></div>
+</header>
+
+<p class="text-sm text-slate-600 mb-6">Enter the email address of the patient you want to manage. They must already have a MEDCAM account.</p>
+
+<form id="addPatientForm" class="space-y-4">
+
+    <div>
+        <label class="text-sm font-medium pb-2 block">Patient Email</label>
+        <input id="patientEmail" class="w-full rounded-xl border border-slate-200 h-14 px-4" placeholder="email@example.com" type="email" required>
+    </div>
+
+    <button type="submit" class="w-full h-14 bg-primary text-white font-bold rounded-xl shadow-lg hover:bg-primary/90 flex items-center justify-center gap-2">
+        <span>Link Patient</span>
+        <span class="material-symbols-outlined">link</span>
+    </button>
+
+</form>
+
+</div>
+
+<script type="module" src="../js/firebase.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/offline-store.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/add-patient.js"></script>
+
+</body>
+</html>

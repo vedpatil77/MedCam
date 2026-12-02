@@ -1,0 +1,32 @@
+# Node dependencies
+node_modules/
+Backend/node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+Backend/.env
+
+# Firebase local cache
+.firebase/
+
+# Archive & zip artifacts
+*.zip
+
+# Logs
+*.log
+npm-debug.log*
+
+# Redundant directories
+minorproject/
+
+# Android Build Outputs
+android/app/build/
+android/.gradle/
+android/local.properties
+
+# IDE & OS files
+.vscode/
+.DS_Store
+Thumbs.db

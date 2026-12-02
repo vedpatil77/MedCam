@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>MEDCAM Dashboard</title>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=block" rel="stylesheet"/>
+<link rel="stylesheet" href="../css/style.css">
+
+<script>
+
+tailwind.config = {
+
+darkMode: "class",
+
+theme: {
+
+extend: {
+
+colors: {
+
+primary: "#2F80ED",
+
+success: "#27AE60",
+
+"background-light": "#f6f7f8",
+
+"background-dark": "#101822",
+
+},
+
+fontFamily: {
+
+display: ["Inter", "sans-serif"]
+
+},
+
+borderRadius: {
+
+DEFAULT: "0.5rem",
+
+lg: "1rem",
+
+xl: "1.5rem",
+
+full: "9999px"
+
+},
+
+},
+
+},
+
+}
+
+</script>
+
+<style>
+
+body{
+
+font-family:'Inter',sans-serif;
+
+min-height:max(884px,100dvh);
+
+}
+
+.material-symbols-outlined{
+
+font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;
+
+}
+
+.filled-icon{
+
+font-variation-settings:'FILL' 1;
+
+}
+
+</style>
+
+</head>
+
+
+<body class="bg-background-light dark:bg-background-dark text-slate-900 font-display">
+
+<div class="relative flex h-screen w-full flex-col overflow-hidden max-w-md mx-auto bg-white dark:bg-background-dark shadow-2xl">
+
+
+<!-- HEADER -->
+
+<header class="flex items-center justify-between px-6 py-4 border-b">
+
+<div class="flex items-center gap-3">
+
+<div class="size-10 rounded-full bg-primary/10 flex items-center justify-center">
+
+<img class="w-full h-full object-cover"
+src="https://lh3.googleusercontent.com/aida-public/AB6AXuDNfI_YaeRKxBt48GhDDXlHM2BnHv8vSxJQO6kAksRKXADdZ54pK-xxw_Wg7JEbYkiE3XFX6fqVkZ_ceHDT0R0PZcW3bu5y4Fd-exA_bTW9i7pzslyapBOZN-EIHsyhzjGiDzwEk7pylitWEd-XMZC91vOKXRUX6PzSavJu8FKkmzMTtlJzbTk2038ezjEOpuVvgsUNu2EEnXLMgchUGQeZ6A6PWQxI2njfGGE29z_qwz4_o43QKXVtwEkqsrsY19V-jK9uZAK8HA"/>
+</div>
+
+<div>
+
+<p class="text-xs text-slate-500 uppercase">Good Morning,</p>
+
+<h1 id="username" class="text-lg font-bold">Loading...</h1>
+
+</div>
+
+</div>
+
+</header>
+
+
+
+<!-- MAIN CONTENT -->
+
+<main class="flex-1 overflow-y-auto pb-24">
+
+
+<!-- PATIENT SELECTION (Caretaker only) -->
+
+<section id="patientSelection" class="px-4 pt-6 hidden">
+    <div class="rounded-2xl bg-white dark:bg-slate-900 border p-4 mb-6">
+        <p class="text-sm text-slate-500 mb-2">Managing patient</p>
+        <div class="flex items-center gap-2">
+            <select id="patientSelect" class="flex-1 rounded-xl border border-slate-200 h-12 px-4">
+                <option value="">Select a patient</option>
+            </select>
+            <button id="clearPatient" class="px-4 h-12 bg-slate-100 rounded-xl text-sm">Clear</button>
+        </div>
+        <p id="patientHint" class="text-xs text-slate-500 mt-2">Select a patient to manage their medicines and alerts.</p>
+    </div>
+</section>
+
+<!-- PATIENT CARETAKER REQUESTS (Patient only) -->
+<section id="patientRequestsSection" class="px-4 pt-2 hidden">
+    <div id="patientRequestsContainer" class="space-y-3 mb-4"></div>
+</section>
+
+
+<!-- QUICK ACTIONS -->
+
+<section class="px-4 pt-6">
+
+<div class="flex flex-wrap justify-center gap-4">
+
+<div class="flex flex-col items-center gap-1 w-20">
+<button onclick="location.href='addmedicine.html'"
+class="w-14 h-14 rounded-2xl bg-primary text-white flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined" style="font-size:24px">add</span>
+</button>
+<span class="text-[10px] font-bold text-slate-500 uppercase text-center leading-tight">Add Med</span>
+</div>
+
+<div id="caretakerAction" class="hidden flex flex-col items-center gap-1 w-20">
+<button onclick="location.href='add-patient.html'"
+class="w-14 h-14 rounded-2xl bg-white border text-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined" style="font-size:24px">person_add</span>
+</button>
+<span class="text-[10px] font-bold text-slate-500 uppercase text-center leading-tight">Add Patient</span>
+</div>
+
+
+<div class="flex flex-col items-center gap-1 w-20">
+<button onclick="location.href='reports.html'"
+class="w-14 h-14 rounded-2xl bg-white border text-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined" style="font-size:24px">bar_chart</span>
+</button>
+<span class="text-[10px] font-bold text-slate-500 uppercase text-center leading-tight">Reports</span>
+</div>
+
+<div class="flex flex-col items-center gap-1 w-20">
+<button onclick="location.href='stock.html'"
+class="w-14 h-14 rounded-2xl bg-white border text-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined" style="font-size:24px">inventory_2</span>
+</button>
+<span class="text-[10px] font-bold text-slate-500 uppercase text-center leading-tight">Stock</span>
+</div>
+
+</div>
+
+</section>
+
+
+
+
+
+<!-- TODAY'S SCHEDULE -->
+
+<section class="px-6 mt-8">
+
+<h2 class="text-xl font-bold mb-4">
+Today's Schedule
+</h2>
+
+<div id="scheduleList" class="space-y-4">
+    <p class="text-slate-400 text-sm text-center py-4">Loading schedule...</p>
+</div>
+
+</section>
+
+
+
+<!-- ALERTS -->
+
+<section class="px-6 mt-8">
+
+<h2 class="text-xl font-bold mb-4">
+Important Alerts
+</h2>
+
+<div id="alertContainer" class="space-y-4">
+    <p class="text-slate-400 text-sm text-center py-4">Loading alerts...</p>
+</div>
+
+</section>
+
+</main>
+
+
+
+<!-- BOTTOM NAVBAR -->
+
+<nav class="bg-white border-t px-6 pb-6 pt-3 flex justify-between">
+
+<a href="dashboard.html" class="flex flex-col items-center text-primary">
+
+<span class="material-symbols-outlined filled-icon">
+home
+</span>
+
+<span class="text-[10px] font-bold uppercase">
+Home
+</span>
+
+</a>
+
+
+<a href="reports.html" class="flex flex-col items-center text-slate-400">
+
+<span class="material-symbols-outlined">
+analytics
+</span>
+
+<span class="text-[10px] font-bold uppercase">
+Reports
+</span>
+
+</a>
+
+
+<a href="profile.html" class="flex flex-col items-center text-slate-400">
+
+<span class="material-symbols-outlined">
+person
+</span>
+
+<span class="text-[10px] font-bold uppercase">
+Profile
+</span>
+
+</a>
+
+</nav>
+
+
+</div>
+
+<!-- Scripts -->
+<script type="module" src="../js/firebase.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/offline-store.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/notifications.js"></script>
+<script src="../js/escalation.js"></script>
+<script src="../js/medicine.js"></script>
+<script src="../js/dashboard.js"></script>
+
+</body>
+</html>

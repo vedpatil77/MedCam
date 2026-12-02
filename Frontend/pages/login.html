@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MedTrack AI - Login</title>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=block" rel="stylesheet"/>
+<link rel="stylesheet" href="../css/style.css"/>
+
+<script>
+tailwind.config = {
+darkMode: "class",
+theme: {
+extend: {
+colors: {
+primary: "#3182ed",
+"background-light": "#f6f7f8",
+"background-dark": "#101822",
+},
+fontFamily: {
+display: ["Inter"]
+},
+borderRadius: {
+DEFAULT: "0.5rem",
+lg: "1rem",
+xl: "1.5rem",
+full: "9999px"
+}
+}
+}
+}
+</script>
+
+<style>
+body {
+font-family: 'Inter', sans-serif;
+min-height: max(884px, 100dvh);
+}
+</style>
+
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+
+<div class="relative flex h-auto min-h-screen w-full flex-col bg-background-light dark:bg-background-dark overflow-x-hidden">
+
+<!-- Top Bar -->
+
+<div class="flex items-center bg-transparent p-4 pb-2 justify-between">
+
+<div class="text-slate-900 dark:text-slate-100 flex size-12 items-center">
+<span onclick="history.back()" class="material-symbols-outlined cursor-pointer">
+arrow_back
+</span>
+</div>
+
+<h2 class="text-lg font-bold flex-1 text-center">
+MEDCAM
+</h2>
+
+<div class="size-12"></div>
+
+</div>
+
+<main class="flex-1 flex flex-col items-center justify-center px-4 py-8">
+
+<!-- Hero Image -->
+
+<div class="w-full max-w-[480px]">
+
+<div class="w-full bg-center bg-no-repeat bg-cover flex flex-col justify-end overflow-hidden bg-primary/10 rounded-xl min-h-[200px]"
+style="background-image:url('https://lh3.googleusercontent.com/aida-public/AB6AXuDDaOZdNrVS5wsBSUHpbrx7QRnD1kLFrLZ3BG8TTniK5rV1Yu4MbMIugDf-6FynROHraANpPh_cl15R6oHbks0bJOzLRdRdKNWEREgj4wWk3NwPRFH-e7TjUIEE_H1ItGgJOHNMU7kJja1oV75noI8d2bdqxBd-C4Eog3ewk3l5U4mReKF0gXNu6LBU9qvR2p6ehAeuzWuuEiOn3Nu_NVpas7_IMAs8KNEnJHi2kEzJzLy0iX82ZnOoXzxOF4UueadtoI943MLvQw');">
+</div>
+
+</div>
+
+<h1 class="text-[32px] font-bold text-center pb-2 pt-6">
+Welcome Back
+</h1>
+
+<p class="text-slate-600 dark:text-slate-400 text-base pb-8 text-center">
+Manage your health with AI precision
+</p>
+
+<!-- Login Form -->
+
+<form id="loginForm" class="space-y-4 w-full max-w-md" onsubmit="event.preventDefault(); login();">
+
+<div>
+
+<label class="text-sm font-medium">
+Email or Phone Number
+</label>
+
+<div class="relative mt-2">
+
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+mail
+</span>
+
+<input id="email"
+class="w-full rounded-xl border border-slate-200 bg-white h-14 pl-12 pr-4 text-base"
+placeholder="Enter your email or phone"
+type="text"
+required>
+
+</div>
+
+</div>
+
+<div>
+
+<label class="text-sm font-medium">
+Password
+</label>
+
+<div class="relative mt-2">
+
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+lock
+</span>
+
+<input id="password"
+class="w-full rounded-xl border border-slate-200 bg-white h-14 pl-12 pr-12"
+placeholder="Enter your password"
+type="password"
+required>
+
+</div>
+
+</div>
+
+<div class="flex justify-end">
+
+<a class="text-primary text-sm font-medium hover:underline">
+Forgot Password?
+</a>
+
+</div>
+
+<!-- Login Button -->
+
+<button type="submit"
+class="w-full bg-primary hover:bg-primary/90 text-white font-bold py-4 rounded-xl flex items-center justify-center gap-2 shadow-lg">
+
+<span>Log In</span>
+
+<span class="material-symbols-outlined">
+login
+</span>
+
+</button>
+
+</form>
+
+
+
+<p class="text-sm text-slate-600">
+
+Don't have an account?
+<a class="text-primary font-bold hover:underline" href="signup.html">
+Create Account
+</a>
+
+</p>
+
+</div>
+
+</main>
+
+</div>
+
+<!-- Scripts -->
+<script type="module" src="../js/firebase.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/offline-store.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/auth.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+<title>MedCam - User Profile</title>
+
+<!-- Modern Styling -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        primary: "#3182ed",
+        "background-light": "#f6f7f8",
+        "background-dark": "#101822"
+      },
+      fontFamily: {
+        display: ["Inter", "sans-serif"]
+      }
+    }
+  }
+}
+</script>
+
+<style>
+body {
+  font-family: 'Inter', sans-serif;
+  min-height: max(884px, 100dvh);
+}
+.material-symbols-outlined {
+  font-size: 24px;
+}
+</style>
+</head>
+
+<body class="font-display bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+
+<div class="relative flex min-h-screen w-full flex-col max-w-md mx-auto bg-white dark:bg-slate-900 shadow-xl overflow-x-hidden flex-1 pb-24">
+
+  <!-- TOP APP BAR -->
+  <header class="flex items-center p-4 justify-between border-b dark:border-slate-800 sticky top-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md z-10 w-full">
+    <button onclick="goBack()" class="flex size-10 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Back">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </button>
+
+    <h1 class="text-lg font-bold text-center">User Profile</h1>
+
+    <button onclick="openEditModal()" class="flex size-10 items-center justify-center rounded-full text-primary hover:bg-primary/10 transition-colors" title="Edit Profile">
+      <span class="material-symbols-outlined">edit</span>
+    </button>
+  </header>
+
+  <!-- PROFILE HERO SECTION -->
+  <div class="flex flex-col items-center p-6 bg-gradient-to-b from-primary/5 to-transparent border-b dark:border-slate-800/60">
+    <div class="relative mb-3">
+      <!-- Avatar with Initials Fallback -->
+      <div class="h-24 w-24 rounded-full bg-gradient-to-tr from-primary to-blue-400 text-white font-bold text-3xl flex items-center justify-center shadow-lg ring-4 ring-white dark:ring-slate-800 overflow-hidden">
+        <span id="avatar-initials">U</span>
+      </div>
+      <button onclick="openEditModal()" class="absolute bottom-0 right-0 bg-primary text-white p-1.5 rounded-full shadow hover:bg-primary/90 transition-colors" title="Edit details">
+        <span class="material-symbols-outlined text-sm block">edit</span>
+      </button>
+    </div>
+
+    <h2 id="profile-name" class="text-2xl font-bold tracking-tight text-center">Loading...</h2>
+    <p id="profile-email" class="text-slate-500 dark:text-slate-400 text-sm mt-0.5 text-center">loading@email.com</p>
+
+    <!-- Role Badge -->
+    <div class="mt-2.5">
+      <span id="profile-role-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+        PATIENT
+      </span>
+    </div>
+  </div>
+
+  <!-- MEDICAL PROFILE SECTION -->
+  <div class="px-4 py-5 space-y-3">
+    <div class="flex items-center justify-between">
+      <h3 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+        Health & Emergency Data
+      </h3>
+      <button onclick="openEditModal()" class="text-xs font-semibold text-primary hover:underline">
+        Update
+      </button>
+    </div>
+
+    <!-- Medical Conditions Card -->
+    <div onclick="openEditModal()" class="flex items-center gap-3.5 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200/80 dark:border-slate-700/60 hover:bg-slate-100/70 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+      <div class="text-primary flex items-center justify-center rounded-xl bg-primary/10 size-11 shrink-0">
+        <span class="material-symbols-outlined">medical_information</span>
+      </div>
+      <div class="flex flex-col flex-1 min-w-0">
+        <p class="text-xs text-slate-400 font-medium">Medical Conditions / Notes</p>
+        <p id="medical-conditions" class="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate mt-0.5">
+          None specified
+        </p>
+      </div>
+      <span class="material-symbols-outlined text-slate-400 text-sm">edit</span>
+    </div>
+
+    <!-- Emergency Contact Card -->
+    <div class="flex items-center gap-3.5 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200/80 dark:border-slate-700/60">
+      <div class="text-red-500 flex items-center justify-center rounded-xl bg-red-50 dark:bg-red-900/20 size-11 shrink-0">
+        <span class="material-symbols-outlined">contact_emergency</span>
+      </div>
+      <div class="flex flex-col flex-1 min-w-0">
+        <p class="text-xs text-slate-400 font-medium">Emergency Contact</p>
+        <p id="emergency-contact" class="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate mt-0.5">
+          None specified
+        </p>
+      </div>
+      <!-- Dial button if phone exists -->
+      <button id="emergency-call-btn" style="display:none;" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold flex items-center gap-1 shadow-sm transition-colors" title="Call Emergency Contact">
+        <span class="material-symbols-outlined text-sm">call</span>
+        <span>Call</span>
+      </button>
+    </div>
+
+    <!-- Caretaker Relationship Card -->
+    <div class="flex items-center gap-3.5 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200/80 dark:border-slate-700/60">
+      <div class="text-purple-500 flex items-center justify-center rounded-xl bg-purple-50 dark:bg-purple-900/20 size-11 shrink-0">
+        <span class="material-symbols-outlined">supervised_user_circle</span>
+      </div>
+      <div class="flex flex-col flex-1 min-w-0">
+        <p class="text-xs text-slate-400 font-medium">Caretaker Link Status</p>
+        <p id="caretaker-status-text" class="text-xs font-semibold text-slate-700 dark:text-slate-300 mt-0.5">
+          Active
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACCOUNT & SECURITY SETTINGS -->
+  <div class="px-4 pt-2 pb-6 space-y-2">
+    <h3 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">
+      Account & Security
+    </h3>
+
+    <!-- Edit Profile Button -->
+    <button onclick="openEditModal()" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+      <div class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-slate-500">person_edit</span>
+        <span class="text-sm font-semibold">Edit Health Profile</span>
+      </div>
+      <span class="material-symbols-outlined text-slate-400 text-sm">chevron_right</span>
+    </button>
+
+    <!-- Password Reset Button -->
+    <button onclick="openPasswordReset()" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+      <div class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-slate-500">lock_reset</span>
+        <span class="text-sm font-semibold">Reset / Change Password</span>
+      </div>
+      <span class="material-symbols-outlined text-slate-400 text-sm">chevron_right</span>
+    </button>
+
+    <!-- Switch / Logout Button -->
+    <button onclick="logout()" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-amber-100 dark:border-amber-900/30 bg-amber-50/50 dark:bg-amber-900/10 hover:bg-amber-100/50 transition-colors">
+      <div class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-amber-600">logout</span>
+        <span class="text-sm font-semibold text-amber-700 dark:text-amber-400">Log Out of Account</span>
+      </div>
+      <span class="material-symbols-outlined text-amber-400 text-sm">chevron_right</span>
+    </button>
+
+    <!-- Delete Account Button (PDF Section 3 & 29) -->
+    <button onclick="confirmDeleteAccount()" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-red-100 dark:border-red-900/30 bg-red-50/30 dark:bg-red-900/10 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors mt-4">
+      <div class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-red-600">delete_forever</span>
+        <span class="text-sm font-semibold text-red-600 dark:text-red-400">Delete User Account & Data</span>
+      </div>
+      <span class="material-symbols-outlined text-red-400 text-sm">chevron_right</span>
+    </button>
+  </div>
+
+  <!-- BOTTOM NAVIGATION BAR -->
+  <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md flex border-t dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-4 pb-4 pt-2 z-20 justify-around">
+    <a class="flex flex-col items-center text-slate-400 hover:text-primary transition-colors py-1" href="dashboard.html">
+      <span class="material-symbols-outlined">home</span>
+      <p class="text-[10px] font-semibold mt-0.5">Home</p>
+    </a>
+
+    <a class="flex flex-col items-center text-slate-400 hover:text-primary transition-colors py-1" href="addmedicine.html">
+      <span class="material-symbols-outlined">pill</span>
+      <p class="text-[10px] font-semibold mt-0.5">Meds</p>
+    </a>
+
+    <a class="flex flex-col items-center text-slate-400 hover:text-primary transition-colors py-1" href="reports.html">
+      <span class="material-symbols-outlined">insights</span>
+      <p class="text-[10px] font-semibold mt-0.5">Insights</p>
+    </a>
+
+    <a class="flex flex-col items-center text-primary py-1" href="profile.html">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">account_circle</span>
+      <p class="text-[10px] font-bold mt-0.5">Profile</p>
+    </a>
+  </nav>
+
+</div>
+
+<!-- EDIT PROFILE MODAL -->
+<div id="edit-profile-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+  <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden flex flex-col border dark:border-slate-700 animate-in fade-in zoom-in duration-200">
+    
+    <div class="flex items-center justify-between p-4 border-b dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800">
+      <h3 class="font-bold text-base">Edit Health Profile</h3>
+      <button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 size-8 flex items-center justify-center rounded-full hover:bg-slate-200/50 transition-colors">
+        <span class="material-symbols-outlined text-lg">close</span>
+      </button>
+    </div>
+
+    <form onsubmit="saveProfile(event)" class="p-5 flex flex-col gap-4 overflow-y-auto max-h-[70vh]">
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Full Name</label>
+        <input type="text" id="edit-name" required placeholder="John Doe" class="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 text-sm dark:bg-slate-900 focus:ring-2 focus:ring-primary outline-none">
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Medical Conditions</label>
+        <textarea id="edit-medical" rows="2" placeholder="e.g. Type 2 Diabetes, Hypertension, Asthma" class="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 text-sm dark:bg-slate-900 focus:ring-2 focus:ring-primary outline-none"></textarea>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Emergency Contact Name</label>
+        <input type="text" id="edit-emergency-name" placeholder="e.g. Sarah Smith (Daughter)" class="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 text-sm dark:bg-slate-900 focus:ring-2 focus:ring-primary outline-none">
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Emergency Contact Phone</label>
+        <input type="tel" id="edit-emergency-phone" placeholder="e.g. +1 555-019-2831" class="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 text-sm dark:bg-slate-900 focus:ring-2 focus:ring-primary outline-none">
+      </div>
+
+      <div class="pt-2 flex justify-end gap-2.5 border-t dark:border-slate-700 mt-2">
+        <button type="button" onclick="closeEditModal()" class="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-xl transition-colors">
+          Cancel
+        </button>
+        <button type="submit" id="btn-save-profile" class="px-5 py-2 text-xs font-bold text-white bg-primary hover:bg-primary/90 rounded-xl shadow-md transition-colors">
+          Save Changes
+        </button>
+      </div>
+    </form>
+
+  </div>
+</div>
+
+<!-- SCRIPTS (Ordered for full dependency resolution) -->
+<script type="module" src="../js/firebase.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/offline-store.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/profile.js"></script>
+
+</body>
+</html>

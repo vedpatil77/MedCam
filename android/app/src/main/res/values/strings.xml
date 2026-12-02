@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MedCam</string>
+    <string name="title_activity_main">MedCam</string>
+    <string name="package_name">com.medproject.app</string>
+    <string name="custom_url_scheme">com.medproject.app</string>
+</resources>

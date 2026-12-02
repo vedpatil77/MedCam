@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>MEDCAM - Role Selection</title>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=block" rel="stylesheet"/>
+<link rel="stylesheet" href="../css/style.css">
+
+<script>
+tailwind.config = {
+darkMode: "class",
+theme: {
+extend: {
+colors: {
+primary: "#3182ed",
+"background-light": "#f6f7f8",
+"background-dark": "#101822",
+},
+fontFamily: {
+display: ["Inter", "sans-serif"]
+}
+}
+}
+}
+</script>
+
+<style>
+body{
+min-height: max(884px,100dvh);
+font-family: 'Inter', sans-serif;
+}
+</style>
+
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-slate-900 min-h-screen">
+
+<div class="min-h-screen flex flex-col">
+
+<!-- HEADER -->
+
+<div class="flex items-center p-4 justify-between w-full max-w-md mx-auto relative">
+
+<div onclick="window.location.href='signup.html'"
+class="flex size-10 items-center justify-center cursor-pointer absolute left-4">
+
+<span class="material-symbols-outlined">arrow_back</span>
+
+</div>
+
+<h2 class="text-lg font-bold flex-1 text-center">
+Select Your Role
+</h2>
+
+</div>
+
+<!-- CONTENT -->
+
+<div class="max-w-md mx-auto w-full px-4">
+
+<h2 class="text-[28px] font-bold text-center pt-8">
+    Welcome to MED<span class="text-primary">CAM</span>
+</h2>
+
+<p class="text-slate-600 text-center pb-8">
+Choose the role that best describes how you will use the platform today.
+</p>
+
+<div class="space-y-4">
+
+<!-- PATIENT -->
+
+<div class="flex justify-between gap-4 rounded-xl bg-white p-5 shadow border hover:border-primary">
+
+<div>
+
+<h3 class="text-lg font-bold flex items-center gap-2">
+
+<span class="material-symbols-outlined text-primary">person</span>
+
+Patient
+
+</h3>
+
+<p class="text-sm text-slate-500 mt-1">
+
+Manage prescriptions, reminders and track health.
+
+</p>
+
+<button onclick="selectRole('patient')"
+class="mt-3 px-4 h-10 bg-primary text-white rounded-lg">
+
+Get Started
+
+</button>
+
+</div>
+
+</div>
+
+<!-- CARETAKER -->
+
+<div class="flex justify-between gap-4 rounded-xl bg-white p-5 shadow border hover:border-primary">
+
+<div>
+
+<h3 class="text-lg font-bold flex items-center gap-2">
+
+<span class="material-symbols-outlined text-primary">
+family_restroom
+</span>
+
+Caretaker
+
+</h3>
+
+<p class="text-sm text-slate-500 mt-1">
+
+Monitor medication adherence and alerts.
+
+</p>
+
+<button onclick="selectRole('caretaker')"
+class="mt-3 px-4 h-10 bg-primary text-white rounded-lg">
+
+Continue
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- LOGIN LINK -->
+
+<div class="mt-8 text-center">
+
+<p class="text-sm text-slate-500">
+
+Already have an account?
+
+<a href="login.html" class="text-primary font-semibold">
+
+Log in here
+
+</a>
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- Scripts -->
+<script type="module" src="../js/firebase.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/offline-store.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/ui.js"></script>
+
+<script>
+
+async function selectRole(role){
+    const userStr = localStorage.getItem("user");
+    if(!userStr) {
+        localStorage.setItem("userRole", role);
+        window.location.href="dashboard.html";
+        return;
+    }
+
+    try {
+        const user = JSON.parse(userStr);
+        
+        // Save to database
+        const result = await updateRole(user.id, role);
+        
+        if(result && result.success){
+            localStorage.setItem("userRole", role);
+            localStorage.removeItem("selectedPatient");
+            
+            // Update local user object
+            user.role = role;
+            localStorage.setItem("user", JSON.stringify(user));
+            
+            window.location.href="dashboard.html";
+        } else {
+            // Error toast is handled by apiRequest
+        }
+    } catch(e) {
+        console.error("Error updating user role", e);
+        showToast("Error saving role choice", "error");
+    }
+}
+
+</script>
+
+</body>
+</html>

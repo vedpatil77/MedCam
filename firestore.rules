@@ -1,0 +1,221 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny all documents unless explicitly allowed below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper: Check whether caretakerUid is an accepted linked caretaker for patientUid
+    function isLinkedCaretaker(caretakerUid, patientUid) {
+      return request.auth != null &&
+             exists(/databases/$(database)/documents/caretakerPatients/$( 'cp_' + caretakerUid + '_' + patientUid )) &&
+             get(/databases/$(database)/documents/caretakerPatients/$( 'cp_' + caretakerUid + '_' + patientUid )).data.status == 'accepted';
+    }
+
+    // ========================================================================
+    // USERS COLLECTION
+    // Users can access their own user document (UID matches document ID).
+    // Accepted linked caretakers can read their patients' profiles.
+    // No unauthenticated access. No arbitrary cross-user profile access.
+    // ========================================================================
+    match /users/{userId} {
+      allow read: if request.auth != null && (
+                    request.auth.uid == userId ||
+                    isLinkedCaretaker(request.auth.uid, userId)
+                  );
+      allow create, delete: if request.auth != null && request.auth.uid == userId;
+      allow update: if request.auth != null && request.auth.uid == userId && (
+                      // Only allow updating profile fields OR role, but prevent arbitrary field addition
+                      request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'medicalConditions', 'emergencyContactName', 'emergencyContactPhone', 'updatedAt', 'role', 'email', 'createdAt'])
+                    );
+    }
+
+    // ========================================================================
+    // USER LOOKUPS COLLECTION
+    // Allows secure email-to-UID mapping for patient linking.
+    // Restricted to get-only (non-enumerable listing) for authenticated users.
+    // Writes are strictly restricted to the corresponding profile owner.
+    // ========================================================================
+    match /userLookups/{email} {
+      allow get: if request.auth != null;
+      allow create, update: if request.auth != null && request.auth.uid == request.resource.data.uid;
+      allow delete: if request.auth != null && request.auth.uid == resource.data.uid;
+    }
+
+    // ========================================================================
+    // MEDICINES COLLECTION
+    // A medicine belongs to its owner through medicine.userId.
+    // Only the authenticated owner can create, read, update, or delete medicines.
+    // Accepted linked caretakers can read their patients' medicines.
+    // ========================================================================
+    match /medicines/{medicineId} {
+      allow read: if request.auth != null && (
+                    resource == null ||
+                    resource.data.userId == request.auth.uid ||
+                    (resource.data.userId != null && isLinkedCaretaker(request.auth.uid, resource.data.userId))
+                  );
+
+      allow create: if request.auth != null && request.resource != null && (
+                      request.resource.data.userId == request.auth.uid ||
+                      (request.resource.data.userId != null && isLinkedCaretaker(request.auth.uid, request.resource.data.userId))
+                    );
+
+      allow update: if request.auth != null && resource != null && request.resource != null && (
+                      (resource.data.userId == request.auth.uid && request.resource.data.userId == request.auth.uid) ||
+                      (resource.data.userId != null && isLinkedCaretaker(request.auth.uid, resource.data.userId) && request.resource.data.userId == resource.data.userId)
+                    );
+
+      allow delete: if request.auth != null && resource != null && (
+                      resource.data.userId == request.auth.uid ||
+                      (resource.data.userId != null && isLinkedCaretaker(request.auth.uid, resource.data.userId))
+                    );
+    }
+
+    // ========================================================================
+    // MEDICATION DOSES COLLECTION
+    // Doses belong to a patient through medicationDose.userId.
+    // Patients can access their own doses.
+    // Accepted linked caretakers can read and update patient doses.
+    // Arbitrary authenticated users are forbidden.
+    // ========================================================================
+    match /medicationDoses/{doseId} {
+      allow read: if request.auth != null && (
+                    resource == null ||
+                    resource.data.userId == request.auth.uid ||
+                    (resource.data.userId != null && isLinkedCaretaker(request.auth.uid, resource.data.userId))
+                  );
+
+      allow create: if request.auth != null && request.resource != null && (
+                      request.resource.data.userId == request.auth.uid ||
+                      (request.resource.data.userId != null && isLinkedCaretaker(request.auth.uid, request.resource.data.userId))
+                    );
+
+      allow update: if request.auth != null && resource != null && request.resource != null && (
+                      (resource.data.userId == request.auth.uid && request.resource.data.userId == request.auth.uid) ||
+                      (resource.data.userId != null && isLinkedCaretaker(request.auth.uid, resource.data.userId) && request.resource.data.userId == resource.data.userId)
+                    );
+
+      allow delete: if request.auth != null && resource != null && (
+                      resource.data.userId == request.auth.uid ||
+                      (resource.data.userId != null && isLinkedCaretaker(request.auth.uid, resource.data.userId))
+                    );
+    }
+
+    // ========================================================================
+    // CARETAKER-PATIENT RELATIONSHIPS
+    // Access restricted to the involved caretaker and patient.
+    // Caretakers can only initiate where caretakerId == auth.uid.
+    // Patients can only accept/reject where patientId == auth.uid.
+    // ========================================================================
+    match /caretakerPatients/{relationshipId} {
+      allow read: if request.auth != null && (
+                    resource == null ||
+                    resource.data.caretakerId == request.auth.uid ||
+                    resource.data.patientId == request.auth.uid
+                  );
+
+      allow create: if request.auth != null && request.resource != null &&
+                    request.resource.data.caretakerId == request.auth.uid;
+
+      allow update: if request.auth != null && resource != null && request.resource != null &&
+                    (
+                      (resource.data.caretakerId == request.auth.uid && request.resource.data.caretakerId == request.auth.uid) ||
+                      (resource.data.patientId == request.auth.uid && request.resource.data.patientId == request.auth.uid)
+                    );
+
+      allow delete: if request.auth != null && resource != null &&
+                    (resource.data.caretakerId == request.auth.uid || resource.data.patientId == request.auth.uid);
+    }
+
+    // ========================================================================
+    // ALERTS COLLECTION
+    // Alerts are private to:
+    // 1. The recipient
+    // 2. The relevant patient
+    // 3. An accepted caretaker linked to the relevant patient
+    // No unauthenticated access. No arbitrary cross-user access.
+    // ========================================================================
+    match /alerts/{alertId} {
+      allow read: if request.auth != null && (
+                    resource == null ||
+                    resource.data.recipientId == request.auth.uid ||
+                    resource.data.patientId == request.auth.uid ||
+                    resource.data.userId == request.auth.uid ||
+                    (resource.data.caretakerId != null && resource.data.caretakerId == request.auth.uid) ||
+                    (resource.data.patientId != null && isLinkedCaretaker(request.auth.uid, resource.data.patientId))
+                  );
+
+      allow create: if request.auth != null && request.resource != null && (
+                      (request.resource.data.recipientId == request.auth.uid) ||
+                      (request.resource.data.patientId == request.auth.uid || request.resource.data.userId == request.auth.uid) ||
+                      (request.resource.data.caretakerId == request.auth.uid && ('patientId' in request.resource.data) && isLinkedCaretaker(request.auth.uid, request.resource.data.patientId))
+                    );
+
+      allow update: if request.auth != null && resource != null && request.resource != null && (
+                      resource.data.recipientId == request.auth.uid ||
+                      resource.data.patientId == request.auth.uid ||
+                      resource.data.userId == request.auth.uid ||
+                      resource.data.caretakerId == request.auth.uid ||
+                      (resource.data.patientId != null && isLinkedCaretaker(request.auth.uid, resource.data.patientId))
+                    );
+
+      allow delete: if request.auth != null && resource != null && (
+                      resource.data.recipientId == request.auth.uid ||
+                      resource.data.patientId == request.auth.uid ||
+                      resource.data.userId == request.auth.uid ||
+                      resource.data.caretakerId == request.auth.uid ||
+                      (resource.data.patientId != null && isLinkedCaretaker(request.auth.uid, resource.data.patientId))
+                    );
+    }
+
+    // ========================================================================
+    // DEVICES COLLECTION
+    // Device registrations, tokens, and metadata are private to the authenticated owner.
+    // Caretakers and other users do NOT have access to patient device documents.
+    // Only the authenticated owner (userId == auth.uid) can read, create, update, or delete.
+    // ========================================================================
+    match /devices/{deviceId} {
+      allow read: if request.auth != null && (
+                    resource == null || resource.data.userId == request.auth.uid
+                  );
+
+      allow create: if request.auth != null && request.resource != null &&
+                    request.resource.data.userId == request.auth.uid;
+
+      allow update: if request.auth != null && resource != null && request.resource != null &&
+                    resource.data.userId == request.auth.uid &&
+                    request.resource.data.userId == request.auth.uid;
+
+      allow delete: if request.auth != null && resource != null &&
+                    resource.data.userId == request.auth.uid;
+    }
+
+    // ========================================================================
+    // SOS ALERTS COLLECTION
+    // SOS emergency dispatch tracking.
+    // Patients own their SOS records and caretakers linked to the patient can access.
+    // ========================================================================
+    match /sosAlerts/{sosId} {
+      allow read: if request.auth != null && (
+                    resource == null ||
+                    resource.data.patientId == request.auth.uid ||
+                    isLinkedCaretaker(request.auth.uid, resource.data.patientId)
+                  );
+
+      allow create: if request.auth != null && request.resource != null &&
+                    request.resource.data.patientId == request.auth.uid;
+
+      allow update: if request.auth != null && resource != null && request.resource != null &&
+                    request.resource.data.patientId == resource.data.patientId &&
+                    (
+                      resource.data.patientId == request.auth.uid ||
+                      isLinkedCaretaker(request.auth.uid, resource.data.patientId)
+                    );
+
+      allow delete: if request.auth != null && resource != null &&
+                    resource.data.patientId == request.auth.uid;
+    }
+  }
+}

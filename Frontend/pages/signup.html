@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MEDCAM - Registration</title>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=block" rel="stylesheet"/>
+<link rel="stylesheet" href="../css/style.css"/>
+
+<script>
+tailwind.config = {
+darkMode: "class",
+theme: {
+extend: {
+colors: {
+primary: "#3182ed",
+"background-light": "#f6f7f8",
+"background-dark": "#101822",
+},
+fontFamily: {
+display: ["Inter"]
+},
+borderRadius: {
+DEFAULT: "0.5rem",
+lg: "1rem",
+xl: "1.5rem",
+full: "9999px"
+}
+}
+}
+}
+</script>
+
+<style>
+body {
+font-family: 'Inter', sans-serif;
+min-height: max(884px, 100dvh);
+}
+</style>
+
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen flex items-center justify-center p-4">
+
+<div class="w-full max-w-[480px] bg-white dark:bg-slate-900 rounded-xl shadow-sm overflow-hidden">
+
+<!-- Top Bar -->
+
+<div class="flex items-center p-4 pb-2 justify-between">
+
+<div onclick="window.location.href='login.html'"
+class="flex size-10 items-center justify-center cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full">
+
+<span class="material-symbols-outlined">arrow_back</span>
+
+</div>
+
+<h2 class="text-lg font-bold flex-1 text-center">
+Create Account
+</h2>
+
+<div class="size-10"></div>
+
+</div>
+
+<!-- Header -->
+
+<div class="px-6 pt-6 pb-2 text-center">
+
+<div class="flex justify-center mb-4">
+
+<div class="size-16 bg-primary/10 flex items-center justify-center rounded-2xl">
+
+<span class="material-symbols-outlined text-primary text-4xl">
+medical_services
+</span>
+
+</div>
+
+</div>
+
+<h1 class="text-3xl font-bold">
+    Join MED<span class="text-primary">CAM</span>
+</h1>
+
+<p class="text-slate-600 text-base mt-2">
+Manage your medications with AI-powered insights
+</p>
+
+</div>
+
+<!-- FORM -->
+
+<form id="signupForm" class="p-6 space-y-4" onsubmit="event.preventDefault(); signup();">
+
+<!-- Name -->
+
+<div>
+
+<label class="text-sm font-medium pb-2 block">
+Full Name
+</label>
+
+<input id="name"
+class="w-full rounded-xl border border-slate-200 h-14 px-4"
+placeholder="John Doe"
+type="text"
+required>
+
+</div>
+
+<!-- Email -->
+
+<div>
+
+<label class="text-sm font-medium pb-2 block">
+Email
+</label>
+
+<input id="email"
+class="w-full rounded-xl border border-slate-200 h-14 px-4"
+placeholder="email@example.com"
+type="email"
+required>
+
+</div>
+
+<!-- Age + Role -->
+
+<div class="grid grid-cols-2 gap-4">
+
+<div>
+
+<label class="text-sm font-medium pb-2 block">
+Age
+</label>
+
+<input id="age"
+class="w-full rounded-xl border border-slate-200 h-14 px-4"
+type="number"
+placeholder="25"
+required>
+
+</div>
+
+<div>
+
+<label class="text-sm font-medium pb-2 block">
+Role
+</label>
+
+<select id="role"
+class="w-full rounded-xl border border-slate-200 h-14 px-4">
+
+<option value="patient">Patient</option>
+<option value="caretaker">Caretaker</option>
+
+</select>
+
+</div>
+
+</div>
+
+<!-- Password -->
+
+<div>
+
+<label class="text-sm font-medium pb-2 block">
+Password
+</label>
+
+<input id="password"
+class="w-full rounded-xl border border-slate-200 h-14 px-4"
+type="password"
+placeholder="********"
+required>
+
+</div>
+
+<!-- Confirm Password -->
+
+<div>
+
+<label class="text-sm font-medium pb-2 block">
+Confirm Password
+</label>
+
+<input id="confirmPassword"
+class="w-full rounded-xl border border-slate-200 h-14 px-4"
+type="password"
+placeholder="********"
+required>
+
+</div>
+
+<!-- Button -->
+
+<button type="submit"
+class="w-full h-14 bg-primary text-white font-bold rounded-xl shadow-lg hover:bg-primary/90 flex items-center justify-center gap-2">
+
+<span>Create Account</span>
+
+<span class="material-symbols-outlined">
+arrow_forward
+</span>
+
+</button>
+
+<!-- Login Link -->
+
+<div class="text-center pt-2">
+
+<p class="text-sm text-slate-500">
+
+Already have an account?
+
+<a href="login.html" class="text-primary font-semibold hover:underline">
+Log in
+</a>
+
+</p>
+
+</div>
+
+</form>
+
+</div>
+
+<!-- Scripts -->
+<script type="module" src="../js/firebase.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/offline-store.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/auth.js"></script>
+
+</body>
+</html>

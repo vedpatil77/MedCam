@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: medproject-backend
+    env: node
+    buildCommand: cd Backend && npm install
+    startCommand: cd Backend && npm start
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false

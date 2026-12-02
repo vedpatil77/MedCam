@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>MEDCAM - Medicine Stock</title>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=block" rel="stylesheet"/>
+<link rel="stylesheet" href="../css/style.css">
+
+<script>
+tailwind.config = {
+darkMode: "class",
+theme: {
+extend: {
+colors: {
+primary: "#3182ed",
+"background-light": "#f6f7f8",
+"background-dark": "#101822",
+},
+fontFamily: {
+display: ["Inter","sans-serif"]
+},
+borderRadius: {
+DEFAULT: "0.5rem",
+lg: "1rem",
+xl: "1.5rem",
+full: "9999px"
+},
+},
+},
+}
+</script>
+
+<style>
+
+body{
+font-family:'Inter',sans-serif;
+min-height:max(884px,100dvh);
+}
+
+.material-symbols-outlined{
+font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;
+}
+
+</style>
+
+</head>
+
+
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 font-display">
+
+<div class="relative flex min-h-screen w-full flex-col max-w-md mx-auto bg-background-light dark:bg-background-dark shadow-xl">
+
+
+<!-- HEADER -->
+
+<div class="flex items-center bg-background-light dark:bg-background-dark p-4 justify-between sticky top-0 z-10 border-b border-slate-200 dark:border-slate-800">
+
+<div onclick="history.back()" class="flex size-10 items-center justify-center cursor-pointer rounded-full hover:bg-slate-200/50">
+<span class="material-symbols-outlined">arrow_back</span>
+</div>
+
+<h2 class="text-lg font-bold flex-1 text-center">
+Medicine Stock
+</h2>
+
+<div class="flex size-10 items-center justify-center cursor-pointer rounded-full hover:bg-slate-200/50 text-slate-500">
+<span class="material-symbols-outlined">search</span>
+</div>
+
+</div>
+
+
+
+
+
+<h2 class="text-[22px] font-bold px-4 pb-3 pt-2">
+Current Inventory
+</h2>
+
+
+<!-- STOCK LIST -->
+
+<div class="px-4" id="stockList">
+    <p class="text-slate-400 text-sm text-center py-4">Loading inventory...</p>
+</div>
+
+
+
+
+
+
+<!-- BOTTOM NAVBAR -->
+
+<div class="w-full max-w-md mx-auto flex border-t bg-white dark:bg-slate-900 px-4 pb-3 pt-2">
+
+<a class="flex flex-1 flex-col items-center text-slate-500" href="dashboard.html">
+
+<span class="material-symbols-outlined">
+home
+</span>
+
+<p class="text-xs">
+Home
+</p>
+
+</a>
+
+
+<a class="flex flex-1 flex-col items-center text-primary" href="stock.html">
+
+<span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">
+inventory_2
+</span>
+
+<p class="text-xs font-bold">
+Stock
+</p>
+
+</a>
+
+
+<a class="flex flex-1 flex-col items-center text-slate-500" href="profile.html">
+
+<span class="material-symbols-outlined">
+person
+</span>
+
+<p class="text-xs">
+Profile
+</p>
+
+</a>
+
+</div>
+
+
+
+<!-- ADD MEDICINE BUTTON -->
+
+<div class="px-4 pb-6">
+    <button onclick="location.href='addmedicine.html'" class="w-full py-4 rounded-xl bg-primary text-white font-bold flex items-center justify-center gap-2 shadow">
+        <span class="material-symbols-outlined">add</span>
+        Add Medicine
+    </button>
+</div>
+
+
+</div>
+
+<script src="../js/config.js"></script>
+<script type="module" src="../js/firebase.js"></script>
+<script src="../js/offline-store.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/stock.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "appId": "com.medproject.app",
+  "appName": "MedCam",
+  "webDir": "Frontend",
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_icon_config_sample",
+      "iconColor": "#10B981",
+      "sound": "beep.wav"
+    }
+  },
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  }
+}

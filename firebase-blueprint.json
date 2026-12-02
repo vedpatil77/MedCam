@@ -1,0 +1,143 @@
+{
+  "entities": {
+    "User": {
+      "path": "users/{userId}",
+      "fields": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string" },
+        "medicalConditions": { "type": "string" },
+        "emergencyContactName": { "type": "string" },
+        "emergencyContactPhone": { "type": "string" },
+        "createdAt": { "type": "string" }
+      }
+    },
+    "UserLookup": {
+      "path": "userLookups/{email}",
+      "fields": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string" }
+      }
+    },
+    "Medicine": {
+      "path": "medicines/{medicineId}",
+      "fields": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "genericName": { "type": "string" },
+        "medicineType": { "type": "string" },
+        "strength": { "type": "string" },
+        "dosage": { "type": "string" },
+        "unit": { "type": "string" },
+        "time": { "type": "string" },
+        "reminderTimes": { "type": "array" },
+        "frequency": { "type": "string" },
+        "intervalHours": { "type": "number" },
+        "daysOfWeek": { "type": "array" },
+        "daysOfMonth": { "type": "array" },
+        "customSchedule": { "type": "string" },
+        "meal": { "type": "string" },
+        "customInstructions": { "type": "string" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "initialStock": { "type": "number" },
+        "currentStock": { "type": "number" },
+        "quantityPerDose": { "type": "number" },
+        "refillQuantity": { "type": "number" },
+        "lowStockThreshold": { "type": "number" },
+        "gracePeriodMinutes": { "type": "number" },
+        "snoozeIntervals": { "type": "array" },
+        "paused": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      }
+    },
+    "MedicationDose": {
+      "path": "medicationDoses/{doseId}",
+      "fields": {
+        "userId": { "type": "string" },
+        "patientId": { "type": "string" },
+        "medicineId": { "type": "string" },
+        "medicineName": { "type": "string" },
+        "dosage": { "type": "string" },
+        "quantity": { "type": "number" },
+        "scheduledAt": { "type": "string" },
+        "status": { "type": "string" },
+        "takenAt": { "type": "string" },
+        "skippedAt": { "type": "string" },
+        "snoozedUntil": { "type": "string" },
+        "snoozeCount": { "type": "number" },
+        "reminderTimes": { "type": "array" },
+        "gracePeriodMinutes": { "type": "number" },
+        "doseDate": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      }
+    },
+    "CaretakerPatient": {
+      "path": "caretakerPatients/{relationshipId}",
+      "fields": {
+        "id": { "type": "string" },
+        "caretakerId": { "type": "string" },
+        "patientId": { "type": "string" },
+        "caretakerName": { "type": "string" },
+        "caretakerEmail": { "type": "string" },
+        "patientName": { "type": "string" },
+        "patientEmail": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      }
+    },
+    "Alert": {
+      "path": "alerts/{alertId}",
+      "fields": {
+        "message": { "type": "string" },
+        "type": { "type": "string" },
+        "status": { "type": "string" },
+        "recipientId": { "type": "string" },
+        "patientId": { "type": "string" },
+        "caretakerId": { "type": "string" },
+        "userId": { "type": "string" },
+        "doseId": { "type": "string" },
+        "medicineId": { "type": "string" },
+        "medicineName": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      }
+    },
+    "Device": {
+      "path": "devices/{deviceId}",
+      "fields": {
+        "deviceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "platform": { "type": "string" },
+        "token": { "type": "string" },
+        "deviceToken": { "type": "string" },
+        "browser": { "type": "string" },
+        "userAgent": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" },
+        "lastSeenAt": { "type": "string" }
+      }
+    },
+    "SosAlert": {
+      "path": "sosAlerts/{sosId}",
+      "fields": {
+        "patientId": { "type": "string" },
+        "patientName": { "type": "string" },
+        "status": { "type": "string" },
+        "message": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" },
+        "acknowledgedAt": { "type": "string" },
+        "resolvedAt": { "type": "string" }
+      }
+    }
+  }
+}
